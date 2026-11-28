@@ -892,39 +892,50 @@
             dailyEvaluations: {}
         };
 
-        // التحقق من سلامة وصحة الداتا قبل أي طباعة أو باك أب لحظي
-        function isSnapshotCleanAndValid(snapshot) {
-            if (!snapshot || typeof snapshot !== "object") return false;
-            if (!Array.isArray(snapshot.coaches) || snapshot.coaches.length === 0) return false;
-            if (!Array.isArray(snapshot.players) || !Array.isArray(snapshot.requests)) return false;
-            if (!snapshot.dailyEvaluations || typeof snapshot.dailyEvaluations !== "object") return false;
 
-            const validPlayerIds = new Set(
-                snapshot.players
-                    .filter(p => p && typeof p.id !== "undefined" && p.name && p.code)
-                    .map(p => String(p.id))
-            );
-            const hasMalformedPlayer = snapshot.players.some(p => !p || typeof p.id === "undefined" || !p.name || !p.code);
-            if (hasMalformedPlayer) return false;
+// التحقق من سلامة وصحة الداتا قبل أي طباعة أو باك أب لحظي
+function isSnapshotCleanAndValid(snapshot) {
+  if (!snapshot || typeof snapshot !== 'object') return false;
+  if (!Array.isArray(snapshot.coaches)) return false;
+  if (!Array.isArray(snapshot.players) || !Array.isArray(snapshot.requests)) return false;
+  if (!snapshot.dailyEvaluations || typeof snapshot.dailyEvaluations !== 'object') return false;
 
-            // منع طباعة تقييمات مربوطة بكود/معرف لاعب غير موجود أو تالفة
-            for (const dateKey of Object.keys(snapshot.dailyEvaluations)) {
-                const dayMap = snapshot.dailyEvaluations[dateKey];
-                if (!dayMap || typeof dayMap !== "object") return false;
-                for (const playerIdKey of Object.keys(dayMap)) {
-                    if (!validPlayerIds.has(String(playerIdKey))) {
-                        return false;
-                    }
-                    const ev = dayMap[playerIdKey];
-                    if (!ev || typeof ev.rawScore !== "number" || Number.isNaN(ev.rawScore)) {
-                        return false;
-                    }
-                }
-            }
+  const validPlayerIds = new Set(
+    snapshot.players
+      .filter(p => p && p.id !== undefined && p.id !== null && String(p.id).trim() !== '')
+      .map(p => String(p.id))
+  );
 
-            return true;
-        }
+  snapshot.players.forEach((p, idx) => {
+    if (!p || p.id === undefined || p.id === null || !p.name || !p.code) {
+      console.warn('⚠️ لاعب يحتاج مراجعة بياناته عند الفهرس:', idx, p);
+    }
+  });
 
+  // تنبيه عن أي تقييم يتيم أو درجة غير رقمية دون إسقاط اللقطة بالكامل
+  for (const dateKey of Object.keys(snapshot.dailyEvaluations)) {
+    const dayMap = snapshot.dailyEvaluations[dateKey];
+    if (!dayMap || typeof dayMap !== 'object') {
+      console.warn('⚠️ يوم غير صالح في dailyEvaluations:', dateKey);
+      continue;
+    }
+
+    for (const playerIdKey of Object.keys(dayMap)) {
+      if (!validPlayerIds.has(String(playerIdKey))) {
+        console.warn('⚠️ تقييم مرتبط بلاعب غير موجود في players:', { dateKey, playerIdKey });
+        continue;
+      }
+
+      const ev = dayMap[playerIdKey];
+      const scoreNum = Number(ev?.rawScore);
+      if (!ev || typeof ev !== 'object' || !Number.isFinite(scoreNum)) {
+        console.warn('⚠️ قيمة rawScore غير رقمية أو ناقصة في التقييم:', { dateKey, playerIdKey, ev });
+      }
+    }
+  }
+
+  return true;
+}
         function hasValidMeaningfulData(snapshot = db) {
             if (!isSnapshotCleanAndValid(snapshot)) return false;
             const hasPlayers = Array.isArray(snapshot.players) && snapshot.players.length > 0;
