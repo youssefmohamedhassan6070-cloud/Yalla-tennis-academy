@@ -30,24 +30,25 @@
         body {
             font-family: 'Cairo', sans-serif;
             background:
-                radial-gradient(circle at 88% 12%, rgba(163, 230, 53, 0.16), transparent 42%),
-                radial-gradient(circle at 10% 88%, rgba(16, 185, 129, 0.14), transparent 44%),
-                linear-gradient(155deg, #f5fbf8 0%, #f8fafc 55%, #f1fdf5 100%);
+                radial-gradient(circle at 90% 10%, rgba(163, 230, 53, 0.2), transparent 42%),
+                radial-gradient(circle at 12% 88%, rgba(16, 185, 129, 0.16), transparent 45%),
+                linear-gradient(155deg, #f3fbf7 0%, #f8fafc 52%, #eefdf4 100%);
             color: #0f172a;
             -webkit-tap-highlight-color: transparent;
         }
 
         .bright-card {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(14px);
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(16px);
             border: 1px solid rgba(15, 23, 42, 0.07);
-            box-shadow: 0 14px 32px -18px rgba(15, 23, 42, 0.12);
-            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+            box-shadow: 0 16px 36px -18px rgba(15, 23, 42, 0.14);
+            transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
         }
 
         .bright-card:hover {
-            border-color: rgba(16, 185, 129, 0.32);
-            box-shadow: 0 18px 36px -18px rgba(16, 185, 129, 0.18);
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.35);
+            box-shadow: 0 22px 42px -18px rgba(16, 185, 129, 0.2);
         }
 
         .bright-surface {
@@ -57,20 +58,20 @@
         }
 
         .bright-surface:focus-within {
-            border-color: rgba(16, 185, 129, 0.45);
+            border-color: rgba(16, 185, 129, 0.5);
         }
 
         .joyful-cta {
-            background: linear-gradient(135deg, #a3e635 0%, #22c55e 100%);
+            background: linear-gradient(135deg, #a3e635 0%, #16a34a 100%);
             color: #052e16;
-            box-shadow: 0 12px 24px -10px rgba(34, 197, 94, 0.42);
+            box-shadow: 0 14px 28px -10px rgba(22, 163, 74, 0.45);
             transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
         }
 
         .joyful-cta:hover {
-            filter: brightness(1.03);
-            transform: translateY(-1px);
-            box-shadow: 0 16px 28px -10px rgba(34, 197, 94, 0.52);
+            filter: brightness(1.04);
+            transform: translateY(-1.5px);
+            box-shadow: 0 18px 32px -10px rgba(22, 163, 74, 0.55);
         }
 
         .joyful-cta:active,
@@ -78,10 +79,16 @@
             transform: scale(0.99);
         }
 
+        .hero-gradient-text {
+            background: linear-gradient(135deg, #065f46 0%, #15803d 55%, #4d7c0f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
         .yc-badge {
-            background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
-            border: 1px solid rgba(34, 197, 94, 0.28);
-            box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.14);
+            background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.16);
         }
 
         .smart-coach-trigger {
@@ -119,13 +126,16 @@
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-full max-w-xs sm:max-w-sm px-3 pointer-events-none flex flex-col gap-2"></div>
 
     <!-- =========================================================
-         1. الهوم بيج الفاتحة والمبهجة (تحسينات بسيطة وهادئة)
+         1. الهوم بيج الفاتحة والمبهجة (تطوير بصري متكامل)
          ========================================================= -->
     <div id="page-home" class="min-h-screen flex flex-col justify-between">
         <header class="border-b border-emerald-900/10 bg-white/85 backdrop-blur-md sticky top-0 z-40">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <img src="logo.jpg" alt="Yalla Tennis Academy" class="w-11 h-11 rounded-2xl object-cover border border-emerald-500/25 shadow-sm">
+                    <div class="relative">
+                        <img src="logo.jpg" alt="Yalla Tennis Academy" class="w-11 h-11 rounded-2xl object-cover border border-emerald-500/30 shadow-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-lime-400 ring-2 ring-white absolute -bottom-0.5 -right-0.5"></span>
+                    </div>
                     <div>
                         <span class="block text-sm sm:text-base font-black text-slate-900 leading-tight">يلا تنس أكاديمي</span>
                         <span class="block text-[10px] text-emerald-700 font-extrabold tracking-wider">YALLA TENNIS ACADEMY</span>
@@ -133,15 +143,15 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="showPlayerLoginModal()" class="px-3.5 py-2 rounded-xl text-xs font-black bg-amber-50/90 hover:bg-amber-100 text-amber-950 border border-amber-200/90 transition flex items-center gap-1.5">
+                    <button onclick="showPlayerLoginModal()" class="px-3.5 py-2 rounded-xl text-xs font-black bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-200 transition flex items-center gap-1.5">
                         <i class="fa-solid fa-trophy text-amber-500"></i>
                         <span>لوحة الأوائل</span>
                     </button>
-                    <a href="https://yalla-tennis-gallery.vercel.app/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-50/90 hover:bg-emerald-100 text-emerald-950 border border-emerald-200/90 transition flex items-center gap-1.5">
+                    <a href="https://yalla-tennis-gallery.vercel.app/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-50 hover:bg-emerald-100 text-emerald-950 border border-emerald-200 transition flex items-center gap-1.5">
                         <i class="fa-solid fa-camera-retro text-emerald-600"></i>
                         <span>معرض الصور</span>
                     </a>
-                    <a href="https://www.facebook.com/share/1PoNXPbEQ2/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-50/90 hover:bg-sky-100 text-sky-950 border border-sky-200/90 transition flex items-center gap-1.5">
+                    <a href="https://www.facebook.com/share/1PoNXPbEQ2/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-50 hover:bg-sky-100 text-sky-950 border border-sky-200 transition flex items-center gap-1.5">
                         <i class="fa-brands fa-facebook text-sky-600"></i>
                         <span>صفحة الأكاديمية</span>
                     </a>
@@ -149,18 +159,18 @@
             </div>
         </header>
 
-        <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-16 flex-grow flex flex-col justify-center">
+        <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex-grow flex flex-col justify-center space-y-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                <div class="lg:col-span-8 space-y-6">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-lime-100/90 border border-lime-300/90 text-emerald-950 text-xs font-black shadow-2xs">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-lime-100/95 border border-lime-300 text-emerald-950 text-xs font-black">
                         <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-                        <span>أهلاً بك في يلا تنس أكاديمي</span>
+                        <span>أهلاً بك في يلا تنس أكاديمي • تدريب ومتابعة أبطال</span>
                     </div>
 
                     <div class="space-y-3">
                         <h1 class="text-3xl sm:text-5xl font-black leading-[1.2] text-slate-900">
                             انطلاقة مشرقة لصناعة
-                            <span class="text-emerald-700 block sm:inline">أبطال التنس</span>
+                            <span class="hero-gradient-text block sm:inline">أبطال التنس</span>
                         </h1>
                         <p class="text-lg sm:text-2xl text-slate-700 font-extrabold leading-snug">
                             متابعة يومية ممتعة، روح رياضية عالية، وتطور واضح خطوة بخطوة 🎾
@@ -168,7 +178,7 @@
                     </div>
 
                     <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl font-semibold">
-                        نرحب بك في منصتنا الرياضية المبهجة؛ تجربة تدريبية متكاملة تجمع بين الحماس على الملعب والمتابعة الدقيقة للياقة والتنسيق وكفاءة الأداء.
+                        نرحب بك في منصتنا الرياضية المبهجة؛ تجربة تدريبية متكاملة تجمع بين الحماس على الملعب والمتابعة الدقيقة للياقة البدنية، مهارات التنس، وكفاءة الأداء اليومي.
                     </p>
 
                     <div class="flex flex-wrap items-center gap-3.5 pt-1">
@@ -183,8 +193,68 @@
                         </button>
                     </div>
 
-                    <!-- كيفية الحصول على كود اللاعب -->
-                    <div class="p-4 sm:p-5 rounded-2xl bg-white/85 border border-emerald-200/70 text-slate-700 text-xs max-w-2xl space-y-1.5 shadow-2xs">
+                    <div class="grid grid-cols-3 gap-3 pt-2 max-w-xl">
+                        <div class="p-3 rounded-2xl bg-white/80 border border-slate-200/80 text-center">
+                            <span class="block text-xs sm:text-sm font-black text-emerald-700">تقييم يومي</span>
+                            <span class="block text-[10px] text-slate-500 font-bold mt-0.5">لياقة • تنس • كفاءة</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-white/80 border border-slate-200/80 text-center">
+                            <span class="block text-xs sm:text-sm font-black text-amber-600">لوحة أوائل</span>
+                            <span class="block text-[10px] text-slate-500 font-bold mt-0.5">ترتيب يومي وشهري</span>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-white/80 border border-slate-200/80 text-center">
+                            <span class="block text-xs sm:text-sm font-black text-slate-900">كود خاص</span>
+                            <span class="block text-[10px] text-slate-500 font-bold mt-0.5">متابعة سهلة للبطل</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bright-card rounded-[2rem] p-6 space-y-5 relative overflow-hidden">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+                            <div>
+                                <span class="block text-xs font-black text-emerald-800">لماذا يلا تنس؟</span>
+                                <span class="block text-[11px] text-slate-500 font-semibold">منظومة متابعة حديثة وبسيطة</span>
+                            </div>
+                            <span class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center">
+                                <i class="fa-solid fa-sun text-amber-500 text-base"></i>
+                            </span>
+                        </div>
+
+                        <div class="space-y-3 text-xs">
+                            <div class="flex items-start gap-3 p-3.5 rounded-2xl bright-surface">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-chart-line text-sm"></i>
+                                </span>
+                                <div>
+                                    <span class="block font-black text-slate-900">تقييم يومي للياقة والتنسيق والكفاءة</span>
+                                    <span class="block text-[11px] text-slate-500 font-semibold mt-0.5">رصد دقيق لحضور اللاعب ومستواه في كل تمرين</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3 p-3.5 rounded-2xl bright-surface">
+                                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-crown text-sm"></i>
+                                </span>
+                                <div>
+                                    <span class="block font-black text-slate-900">لوحة أوائل وترتيب تنافسي محفز</span>
+                                    <span class="block text-[11px] text-slate-500 font-semibold mt-0.5">متابعة الترتيب اليومي والشهري وتشجيع مستمر</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3 p-3.5 rounded-2xl bright-surface">
+                                <span class="w-8 h-8 rounded-xl bg-lime-100 text-emerald-800 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-id-card text-sm"></i>
+                                </span>
+                                <div>
+                                    <span class="block font-black text-slate-900">كود خاص لكل لاعب ومتابعة مستمرة</span>
+                                    <span class="block text-[11px] text-slate-500 font-semibold mt-0.5">دخول مباشر للنتائج وملاحظات الكابتن</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-3xl bg-white/90 border border-emerald-200/80 text-slate-700 text-xs space-y-1.5 shadow-2xs">
                         <div class="font-black text-slate-900 flex items-center gap-2">
                             <span class="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
                                 <i class="fa-solid fa-id-badge text-xs"></i>
@@ -192,33 +262,8 @@
                             <span>كيف تحصل على كود اللاعب الخاص بك؟</span>
                         </div>
                         <p class="leading-relaxed text-slate-600 font-semibold pr-8">
-                            يتم إصدار كود الدخول الخاص بك (مثل <span class="font-mono font-black text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">P-101</span>) من خلال الكابتن أو إدارة الأكاديمية بعد تسجيل طلبك عبر <strong>«انضم إلينا»</strong> وتفعيل اشتراكك. ولو معاك كود بالفعل أو نسيته، تواصل مع الكابتن أو إدارة الأكاديمية.
+                            يتم إصدار كود الدخول الخاص بك (مثل <span class="font-mono font-black text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">P-101</span>) من خلال الكابتن أو إدارة الأكاديمية بعد تسجيل طلبك عبر <strong>«انضم إلينا»</strong> وتفعيل اشتراكك.
                         </p>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-4 space-y-4">
-                    <div class="bright-card rounded-3xl p-6 space-y-4">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                            <span class="text-xs font-black text-emerald-800">لماذا يلا تنس؟</span>
-                            <span class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/70 flex items-center justify-center">
-                                <i class="fa-solid fa-sun text-amber-500 text-sm"></i>
-                            </span>
-                        </div>
-                        <div class="space-y-2.5 text-xs">
-                            <div class="flex items-center gap-3 p-3 rounded-2xl bright-surface">
-                                <i class="fa-solid fa-chart-line text-emerald-600 text-base"></i>
-                                <span class="font-bold text-slate-800">تقييم يومي للياقة والتنسيق والكفاءة</span>
-                            </div>
-                            <div class="flex items-center gap-3 p-3 rounded-2xl bright-surface">
-                                <i class="fa-solid fa-crown text-amber-500 text-base"></i>
-                                <span class="font-bold text-slate-800">لوحة أوائل وترتيب تنافسي محفز</span>
-                            </div>
-                            <div class="flex items-center gap-3 p-3 rounded-2xl bright-surface">
-                                <i class="fa-solid fa-id-card text-lime-600 text-base"></i>
-                                <span class="font-bold text-slate-800">كود خاص لكل لاعب ومتابعة مستمرة</span>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="yc-badge rounded-3xl p-4 flex items-center justify-between gap-3">
@@ -234,6 +279,31 @@
                         <span class="text-[10px] font-black bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full border border-emerald-200">
                             Y CREATIONS
                         </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- خطوات البداية السريعة -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bright-card rounded-2xl p-4 flex items-center gap-3.5">
+                    <span class="w-9 h-9 rounded-xl bg-lime-100 border border-lime-300 text-emerald-900 font-black text-sm flex items-center justify-center shrink-0">1</span>
+                    <div>
+                        <span class="block text-xs font-black text-slate-900">سجّل طلب الانضمام</span>
+                        <span class="block text-[11px] text-slate-500 font-semibold">املأ بيانات اللاعب وولي الأمر بسهولة</span>
+                    </div>
+                </div>
+                <div class="bright-card rounded-2xl p-4 flex items-center gap-3.5">
+                    <span class="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-900 font-black text-sm flex items-center justify-center shrink-0">2</span>
+                    <div>
+                        <span class="block text-xs font-black text-slate-900">استلم كود اللاعب</span>
+                        <span class="block text-[11px] text-slate-500 font-semibold">يصدره الكابتن أو الإدارة بعد التفعيل</span>
+                    </div>
+                </div>
+                <div class="bright-card rounded-2xl p-4 flex items-center gap-3.5">
+                    <span class="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 font-black text-sm flex items-center justify-center shrink-0">3</span>
+                    <div>
+                        <span class="block text-xs font-black text-slate-900">تابع التقييم والأوائل</span>
+                        <span class="block text-[11px] text-slate-500 font-semibold">شاهد درجاتك وملاحظات الكابتن يومياً</span>
                     </div>
                 </div>
             </div>
