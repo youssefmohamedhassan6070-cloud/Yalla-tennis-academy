@@ -126,7 +126,7 @@
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-full max-w-xs sm:max-w-sm px-3 pointer-events-none flex flex-col gap-2"></div>
 
     <!-- =========================================================
-         1. الهوم بيج الفاتحة والمبهجة (تطوير بصري متكامل)
+         1. الهوم بيج الفاتحة والمبهجة
          ========================================================= -->
     <div id="page-home" class="min-h-screen flex flex-col justify-between">
         <header class="border-b border-emerald-900/10 bg-white/85 backdrop-blur-md sticky top-0 z-40">
@@ -283,7 +283,6 @@
                 </div>
             </div>
 
-            <!-- خطوات البداية السريعة -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="bright-card rounded-2xl p-4 flex items-center gap-3.5">
                     <span class="w-9 h-9 rounded-xl bg-lime-100 border border-lime-300 text-emerald-900 font-black text-sm flex items-center justify-center shrink-0">1</span>
@@ -519,7 +518,7 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <span class="text-[11px] font-extrabold text-slate-600">تاريخ العمل:</span>
+                    <span class="text-[11px] font-extrabold text-slate-600">تاريخ التمرين:</span>
                     <input type="date" id="coach-selected-date" onchange="onDateChange()" class="bright-surface text-slate-900 text-xs rounded-xl px-3 py-1.5 font-extrabold focus:outline-none focus:border-emerald-500">
                 </div>
             </div>
@@ -607,7 +606,7 @@
 
                                 <div>
                                     <div class="flex justify-between items-center mb-1.5">
-                                        <label class="text-xs font-extrabold text-slate-800">تمرين التنس ( Tennis)</label>
+                                        <label class="text-xs font-extrabold text-slate-800">تمرين التنس (Tennis)</label>
                                         <span id="val-tennis" class="text-xs font-black px-2.5 py-0.5 rounded-full text-white bg-emerald-600 transition-all duration-300">8</span>
                                     </div>
                                     <input type="range" id="input-tennis" min="1" max="10" value="8" oninput="updateSliderUI('tennis')" class="w-full cursor-pointer accent-emerald-600">
@@ -634,17 +633,17 @@
                     </div>
                 </div>
 
-                <!-- 2) شاشة لوحة الأوائل -->
+                <!-- 2) شاشة لوحة الأوائل والترتيب الشهري -->
                 <div id="coach-tab-leaderboard" class="hidden space-y-5">
                     <div class="bright-card rounded-3xl p-5 sm:p-7 space-y-5">
-                        <div class="flex flex-wrap justify-between items-center gap-3">
+                        <div class="flex flex-wrap justify-between items-center gap-3 pb-4 border-b border-slate-100">
                             <div>
-                                <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+                                <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
                                     <i class="fa-solid fa-crown text-amber-500"></i> لوحة شرف الأكاديمية
                                 </h3>
                                 <p class="text-xs text-emerald-700 font-bold mt-0.5" id="coach-lb-date">نتائج يوم: --</p>
                             </div>
-                            <div class="flex items-center gap-1.5 no-print">
+                            <div class="flex flex-wrap items-center gap-1.5 no-print">
                                 <button onclick="setCoachLeaderboardMode('daily')" id="btn-lb-daily" class="px-3.5 py-2 rounded-xl text-xs font-black joyful-cta transition">الترتيب اليومي</button>
                                 <button onclick="setCoachLeaderboardMode('monthly')" id="btn-lb-monthly" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bright-surface text-slate-700 hover:bg-slate-100 transition">الترتيب الشهري</button>
                                 <button onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bright-surface text-slate-800 hover:bg-slate-100 transition flex items-center gap-1.5">
@@ -653,8 +652,37 @@
                             </div>
                         </div>
 
-                        <div id="coach-podium" class="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-3"></div>
-                        <div id="coach-leaderboard" class="divide-y divide-slate-100 bg-white border border-slate-200/80 rounded-2xl overflow-hidden"></div>
+                        <!-- شريط التحكم المستقل بالشهور (للرجوع لأي شهر سابق بشكل مستقل تماماً) -->
+                        <div id="monthly-archive-toolbar" class="hidden p-4 rounded-2xl bg-gradient-to-l from-emerald-50/90 via-white to-lime-50/70 border border-emerald-200/80 space-y-3 no-print">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-black text-slate-900 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-calendar-days text-emerald-600"></i> شهر الترتيب المستقل:
+                                    </span>
+                                    <input type="month" id="coach-selected-month" onchange="onMonthlyMonthChange()" class="bg-white border border-emerald-300 text-slate-900 text-xs rounded-xl px-3 py-2 font-black focus:outline-none focus:border-emerald-600">
+                                    <button type="button" onclick="stepMonthlyMonth(-1)" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-xs font-black text-slate-800 transition flex items-center gap-1">
+                                        <i class="fa-solid fa-chevron-right text-[10px]"></i> الشهر السابق
+                                    </button>
+                                    <button type="button" onclick="stepMonthlyMonth(1)" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-xs font-black text-slate-800 transition flex items-center gap-1">
+                                        <span>الشهر التالي</span> <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                                    </button>
+                                    <button type="button" onclick="jumpToCurrentMonth()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition">
+                                        الشهر الحالي
+                                    </button>
+                                </div>
+                                <span id="monthly-selected-label" class="text-xs font-black text-emerald-900 bg-lime-200/80 border border-lime-300 px-3 py-1 rounded-full">
+                                    --
+                                </span>
+                            </div>
+
+                            <div id="monthly-quick-chips" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
+                        </div>
+
+                        <!-- ملخص إحصائيات الشهر المختار -->
+                        <div id="monthly-summary-cards" class="hidden grid-cols-1 sm:grid-cols-3 gap-3"></div>
+
+                        <div id="coach-podium" class="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-2"></div>
+                        <div id="coach-leaderboard" class="space-y-2.5"></div>
                     </div>
                 </div>
 
@@ -680,7 +708,7 @@
                                 <button onclick="setPlayerFilter('all')" id="pf-btn-all" class="px-3 py-1.5 rounded-xl font-black text-[11px] joyful-cta transition">الكل</button>
                                 <button onclick="setPlayerFilter('active')" id="pf-btn-active" class="px-3 py-1.5 rounded-xl font-extrabold text-[11px] bright-surface text-slate-700 transition">🟢 شغال</button>
                                 <button onclick="setPlayerFilter('blocked')" id="pf-btn-blocked" class="px-3 py-1.5 rounded-xl font-extrabold text-[11px] bright-surface text-slate-700 transition">🔴 موقوف</button>
-                                <button onclick="setPlayerFilter('star')" id="pf-btn-star" class="px-3 py-1.5 rounded-xl font-extrabold text-[11px] bright-surface text-slate-700 transition"> افضل اللاعبين💫</button>
+                                <button onclick="setPlayerFilter('star')" id="pf-btn-star" class="px-3 py-1.5 rounded-xl font-extrabold text-[11px] bright-surface text-slate-700 transition">افضل اللاعبين 💫</button>
                             </div>
                         </div>
 
@@ -936,12 +964,18 @@
         let playerToDeleteId = null;
         let isInitialSyncDone = false;
         let coachLeaderboardMode = 'daily';
+        let selectedMonthlyArchiveMonth = null;
         let isResetOperationInProgress = false;
         let isEvalRosterOpen = false;
 
         const FULL_BACKUP_STORAGE_KEY = "yalla_tennis_full_backup_v1";
         const LAST_12H_BACKUP_TS_KEY = "yalla_tennis_last_12h_backup_ts";
         const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+
+        const ARABIC_MONTH_NAMES = [
+            "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+            "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+        ];
 
         function openCoachAccessSmart() {
             showCoachLoginModal();
@@ -990,6 +1024,86 @@
             return `${yyyy}-${mm}-${dd}`;
         }
 
+        function getCurrentYearMonth() {
+            return getTodayDateString().slice(0, 7);
+        }
+
+        function normalizeYearMonth(ym) {
+            if (typeof ym === 'string' && /^\d{4}-\d{2}$/.test(ym.trim())) {
+                return ym.trim();
+            }
+            return getCurrentYearMonth();
+        }
+
+        function formatArabicMonth(ym) {
+            const clean = normalizeYearMonth(ym);
+            const [yearStr, monthStr] = clean.split('-');
+            const monthIdx = Number(monthStr) - 1;
+            const monthName = ARABIC_MONTH_NAMES[monthIdx] || monthStr;
+            return `${monthName} ${yearStr} (${clean})`;
+        }
+
+        function shiftYearMonth(ym, deltaMonths) {
+            const clean = normalizeYearMonth(ym);
+            const [y, m] = clean.split('-').map(Number);
+            const d = new Date(y, (m - 1) + Number(deltaMonths), 1);
+            const ny = d.getFullYear();
+            const nm = String(d.getMonth() + 1).padStart(2, '0');
+            return `${ny}-${nm}`;
+        }
+
+        function getAvailableEvaluationMonths() {
+            const set = new Set([getCurrentYearMonth()]);
+            Object.keys(db.dailyEvaluations || {}).forEach(dateKey => {
+                if (typeof dateKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateKey.trim())) {
+                    set.add(dateKey.trim().slice(0, 7));
+                }
+            });
+            return Array.from(set).sort((a, b) => b.localeCompare(a));
+        }
+
+        function ensureMonthlyMonthSelection() {
+            const inputEl = document.getElementById('coach-selected-month');
+            if (!selectedMonthlyArchiveMonth) {
+                selectedMonthlyArchiveMonth = (inputEl && inputEl.value)
+                    ? normalizeYearMonth(inputEl.value)
+                    : getCurrentYearMonth();
+            } else {
+                selectedMonthlyArchiveMonth = normalizeYearMonth(selectedMonthlyArchiveMonth);
+            }
+            if (inputEl && inputEl.value !== selectedMonthlyArchiveMonth) {
+                inputEl.value = selectedMonthlyArchiveMonth;
+            }
+            return selectedMonthlyArchiveMonth;
+        }
+
+        function onMonthlyMonthChange() {
+            const inputEl = document.getElementById('coach-selected-month');
+            if (inputEl && inputEl.value) {
+                selectedMonthlyArchiveMonth = normalizeYearMonth(inputEl.value);
+            }
+            renderLeaderboards();
+        }
+
+        function stepMonthlyMonth(delta) {
+            const current = ensureMonthlyMonthSelection();
+            selectedMonthlyArchiveMonth = shiftYearMonth(current, delta);
+            const inputEl = document.getElementById('coach-selected-month');
+            if (inputEl) inputEl.value = selectedMonthlyArchiveMonth;
+            renderLeaderboards();
+        }
+
+        function selectArchiveMonth(ym) {
+            selectedMonthlyArchiveMonth = normalizeYearMonth(ym);
+            const inputEl = document.getElementById('coach-selected-month');
+            if (inputEl) inputEl.value = selectedMonthlyArchiveMonth;
+            renderLeaderboards();
+        }
+
+        function jumpToCurrentMonth() {
+            selectArchiveMonth(getCurrentYearMonth());
+        }
+
         const todayStr = getTodayDateString();
 
         let db = {
@@ -1002,7 +1116,6 @@
             dailyEvaluations: {}
         };
 
-        // التحقق من سلامة وصحة الداتا قبل أي طباعة أو باك أب لحظي
         function isSnapshotCleanAndValid(snapshot) {
             if (!snapshot || typeof snapshot !== 'object') return false;
             if (!Array.isArray(snapshot.coaches)) return false;
@@ -1378,6 +1491,8 @@
             coachLeaderboardMode = mode;
             const btnDaily = document.getElementById('btn-lb-daily');
             const btnMonthly = document.getElementById('btn-lb-monthly');
+            const toolbar = document.getElementById('monthly-archive-toolbar');
+            const summaryCards = document.getElementById('monthly-summary-cards');
 
             if (btnDaily) {
                 btnDaily.className = mode === 'daily'
@@ -1388,6 +1503,21 @@
                 btnMonthly.className = mode === 'monthly'
                     ? "px-3.5 py-2 rounded-xl text-xs font-black joyful-cta transition"
                     : "px-3.5 py-2 rounded-xl text-xs font-extrabold bright-surface text-slate-700 hover:bg-slate-100 transition";
+            }
+
+            if (mode === 'monthly') {
+                ensureMonthlyMonthSelection();
+                if (toolbar) toolbar.classList.remove('hidden');
+                if (summaryCards) {
+                    summaryCards.classList.remove('hidden');
+                    summaryCards.classList.add('grid');
+                }
+            } else {
+                if (toolbar) toolbar.classList.add('hidden');
+                if (summaryCards) {
+                    summaryCards.classList.add('hidden');
+                    summaryCards.classList.remove('grid');
+                }
             }
 
             refreshUI();
@@ -1428,38 +1558,71 @@
             refreshUI();
         }
 
-        function getPlayerAvgScore(playerId) {
-            let totalScore = 0;
-            let count = 0;
-            Object.keys(db.dailyEvaluations || {}).forEach(date => {
-                if (db.dailyEvaluations[date] && db.dailyEvaluations[date][playerId]) {
-                    let ev = db.dailyEvaluations[date][playerId];
-                    totalScore += Number(ev.rawScore) || 0;
-                    count++;
-                }
-            });
-            return count > 0 ? (totalScore / count) : 0;
+        function isValidMonthlyEvaluationRecord(ev) {
+            if (!ev || typeof ev !== 'object') return false;
+            if (ev.attendance === 'absent') return false;
+            const score = Number(ev.rawScore);
+            return Number.isFinite(score);
         }
 
-        // حساب التقييم الشهري مع مراعاة عدد التمارين حتى لا يسبق تمرين واحد بـ 10 لاعب ملتزم بـ 5 تمارين بـ 9
-        function getPlayerMonthlyStats(playerId, yearMonth) {
+        function getPlayerAvgScore(playerId) {
             let totalScore = 0;
-            let count = 0;
+            let validCount = 0;
             Object.keys(db.dailyEvaluations || {}).forEach(date => {
-                if (date.startsWith(yearMonth) && db.dailyEvaluations[date] && db.dailyEvaluations[date][playerId]) {
-                    let ev = db.dailyEvaluations[date][playerId];
-                    totalScore += Number(ev.rawScore) || 0;
-                    count++;
+                const dayMap = db.dailyEvaluations[date];
+                const ev = dayMap ? dayMap[playerId] : null;
+                if (isValidMonthlyEvaluationRecord(ev)) {
+                    totalScore += Number(ev.rawScore);
+                    validCount++;
                 }
             });
-            const avg = count > 0 ? (totalScore / count) : 0;
-            const consistencyFactor = count > 0 ? (count / (count + 2)) : 0;
-            const weightedScore = Number((avg * consistencyFactor).toFixed(2));
+            return validCount > 0 ? (totalScore / validCount) : 0;
+        }
+
+        function getPlayerMonthlyStats(playerId, yearMonth) {
+            const targetMonth = normalizeYearMonth(yearMonth);
+            let totalScore = 0;
+            let validCount = 0;
+            let absentCount = 0;
+            let latestNote = '';
+            let latestDate = '';
+
+            const sortedDates = Object.keys(db.dailyEvaluations || {})
+                .filter(date => typeof date === 'string' && date.trim().startsWith(`${targetMonth}-`))
+                .sort((a, b) => a.localeCompare(b));
+
+            sortedDates.forEach(date => {
+                const dayMap = db.dailyEvaluations[date];
+                const ev = dayMap ? dayMap[playerId] : null;
+                if (!ev || typeof ev !== 'object') return;
+
+                if (ev.notes && String(ev.notes).trim()) {
+                    latestNote = String(ev.notes).trim();
+                    latestDate = date;
+                }
+
+                if (ev.attendance === 'absent') {
+                    absentCount++;
+                    return;
+                }
+
+                const score = Number(ev.rawScore);
+                if (Number.isFinite(score)) {
+                    totalScore += score;
+                    validCount++;
+                }
+            });
+
+            const avgScore = validCount > 0 ? Number((totalScore / validCount).toFixed(2)) : 0;
+
             return {
-                avgScore: avg,
-                weightedScore: weightedScore,
-                count: count,
-                grade: count > 0 ? `${avg.toFixed(1)} / 10` : "لم يُقيّم"
+                month: targetMonth,
+                avgScore: avgScore,
+                count: validCount,
+                absentCount: absentCount,
+                latestNote: latestNote,
+                latestDate: latestDate,
+                grade: validCount > 0 ? `${avgScore.toFixed(1)} / 10` : "لم يُقيّم"
             };
         }
 
@@ -1629,9 +1792,10 @@
             let count = 0;
 
             Object.keys(db.dailyEvaluations || {}).forEach(date => {
-                if (db.dailyEvaluations[date] && db.dailyEvaluations[date][playerId]) {
-                    let ev = db.dailyEvaluations[date][playerId];
-                    totalScore += Number(ev.rawScore) || 0;
+                const dayMap = db.dailyEvaluations[date];
+                const ev = dayMap ? dayMap[playerId] : null;
+                if (isValidMonthlyEvaluationRecord(ev)) {
+                    totalScore += Number(ev.rawScore);
                     count++;
                 }
             });
@@ -1860,16 +2024,67 @@
                         <p class="text-[11px] sm:text-xs font-black text-slate-900 line-clamp-1 mb-1">${p.name}</p>
                         <div class="w-full ${heightClass} border rounded-t-2xl flex flex-col items-center justify-center px-1">
                             <span class="text-xs sm:text-sm font-black text-emerald-800">${p.grade}</span>
+                            ${typeof p.count === 'number' ? `<span class="text-[10px] font-bold text-slate-500 mt-0.5">${p.count} تمرين</span>` : ''}
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
+        function renderMonthlyArchiveToolbar(activeMonth) {
+            const labelEl = document.getElementById('monthly-selected-label');
+            if (labelEl) {
+                labelEl.innerText = `شهر الترتيب: ${formatArabicMonth(activeMonth)}`;
+            }
+
+            const chipsContainer = document.getElementById('monthly-quick-chips');
+            if (!chipsContainer) return;
+
+            const months = getAvailableEvaluationMonths();
+            chipsContainer.innerHTML = months.map(ym => {
+                const isSelected = ym === activeMonth;
+                return `
+                    <button type="button" onclick="selectArchiveMonth('${ym}')" class="px-2.5 py-1 rounded-xl text-[11px] font-black transition ${
+                        isSelected
+                            ? 'bg-slate-900 text-lime-300 shadow-xs'
+                            : 'bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200'
+                    }">
+                        ${formatArabicMonth(ym)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderMonthlySummaryCards(activeMonth, rankedList) {
+            const container = document.getElementById('monthly-summary-cards');
+            if (!container) return;
+
+            const evaluatedPlayers = rankedList.filter(p => p.count > 0);
+            const totalValidSessions = rankedList.reduce((sum, p) => sum + Number(p.count || 0), 0);
+            const topAvg = evaluatedPlayers.length > 0
+                ? `${Math.max(...evaluatedPlayers.map(p => p.avgScore)).toFixed(1)} / 10`
+                : "-- / 10";
+
+            container.innerHTML = `
+                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+                    <span class="block text-[11px] font-bold text-emerald-800">اللاعبون المقيّمون في ${formatArabicMonth(activeMonth)}</span>
+                    <span class="block text-lg font-black text-slate-900 mt-0.5">${evaluatedPlayers.length} / ${rankedList.length}</span>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+                    <span class="block text-[11px] font-bold text-amber-800">إجمالي التمارين المقيّمة بالشهر</span>
+                    <span class="block text-lg font-black text-slate-900 mt-0.5">${totalValidSessions} تمرين</span>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-lime-50/80 border border-lime-300/80">
+                    <span class="block text-[11px] font-bold text-emerald-900">أعلى متوسط شهري مسجّل</span>
+                    <span class="block text-lg font-black text-emerald-800 mt-0.5">${topAvg}</span>
+                </div>
+            `;
+        }
+
         function refreshUI() {
             const selectedCoachDate = getSelectedCoachDate();
             const selectedPlayerDate = getSelectedPlayerDate();
-            const selectedMonth = selectedCoachDate.slice(0, 7);
+            const selectedMonth = ensureMonthlyMonthSelection();
 
             const stTotal = document.getElementById('stat-total-players');
             const stEval = document.getElementById('stat-evaluated-today');
@@ -1891,7 +2106,7 @@
             const pLbDate = document.getElementById('player-lb-date');
             if (cLbDate) {
                 cLbDate.innerText = coachLeaderboardMode === 'monthly'
-                    ? `الترتيب الشهري للاعبين لشهر: ${selectedMonth}`
+                    ? `الترتيب الشهري المستقل لشهر: ${formatArabicMonth(selectedMonth)}`
                     : `نتائج لوحة الأوائل ليوم: ${selectedCoachDate}`;
             }
             if (pLbDate) pLbDate.innerText = `تاريخ النتائج: ${selectedPlayerDate}`;
@@ -2019,38 +2234,74 @@
         function renderLeaderboards() {
             const coachDate = getSelectedCoachDate();
             const playerDate = getSelectedPlayerDate();
-            const coachMonth = coachDate.slice(0, 7);
+            const coachMonth = ensureMonthlyMonthSelection();
 
             const activePlayers = db.players.filter(p => !p.isBlocked);
 
             let rankedCoachList = [];
             let htmlCoach = '';
+
             if (coachLeaderboardMode === 'monthly') {
+                renderMonthlyArchiveToolbar(coachMonth);
+
                 rankedCoachList = [...activePlayers].map(p => {
                     const mStats = getPlayerMonthlyStats(p.id, coachMonth);
                     return {
                         ...p,
-                        score: mStats.weightedScore,
+                        score: mStats.count > 0 ? mStats.avgScore : -1,
                         avgScore: mStats.avgScore,
                         count: mStats.count,
+                        absentCount: mStats.absentCount,
+                        latestNote: mStats.latestNote,
+                        latestDate: mStats.latestDate,
                         grade: mStats.grade
                     };
                 }).sort((a, b) =>
-                    b.score - a.score ||
+                    b.avgScore - a.avgScore ||
                     b.count - a.count ||
-                    b.avgScore - a.avgScore
+                    String(a.name || '').localeCompare(String(b.name || ''), 'ar')
                 );
 
-                htmlCoach = rankedCoachList.map((p, idx) => `
-                    <div class="p-3.5 bg-white flex justify-between items-center text-xs hover:bg-slate-50">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center font-black text-[11px] text-slate-700">${idx + 1}</span>
-                            <span class="font-bold text-slate-800 cursor-pointer hover:text-emerald-700" onclick="openPlayerDetailsModal(${p.id})">${p.name} <span class="text-[10px] text-slate-400">(${p.code})</span></span>
-                            <span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-md">${p.count} تمرين</span>
+                renderMonthlySummaryCards(coachMonth, rankedCoachList);
+
+                htmlCoach = rankedCoachList.map((p, idx) => {
+                    const hasEvalInMonth = p.count > 0;
+                    const rankBadgeStyle = idx === 0
+                        ? 'bg-amber-400 text-slate-950'
+                        : (idx === 1 ? 'bg-slate-700 text-white' : (idx === 2 ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-700'));
+                    const progressPct = hasEvalInMonth ? Math.min(100, Math.max(0, (p.avgScore / 10) * 100)) : 0;
+
+                    return `
+                        <div class="p-4 rounded-2xl border ${hasEvalInMonth ? 'bg-white border-slate-200/90 hover:border-emerald-300' : 'bg-slate-50/80 border-slate-200/60'} text-xs space-y-2.5 transition">
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <div class="flex items-center gap-2.5 flex-wrap">
+                                    <span class="w-7 h-7 rounded-xl ${rankBadgeStyle} flex items-center justify-center font-black text-xs shrink-0">#${idx + 1}</span>
+                                    <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center text-xs shrink-0">${p.avatar || p.name.charAt(0)}</span>
+                                    <div>
+                                        <span class="font-black text-slate-900 text-sm cursor-pointer hover:text-emerald-700" onclick="openPlayerDetailsModal(${p.id})">${p.name}</span>
+                                        <span class="text-[10px] text-slate-500 font-mono font-bold mr-1.5">(${p.code} • ${p.level || ''})</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <span class="bg-emerald-50 text-emerald-900 border border-emerald-200 text-[11px] font-black px-2.5 py-1 rounded-xl">
+                                        ${p.count} تمرين مقيّم
+                                    </span>
+                                    ${p.absentCount > 0 ? `<span class="bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black px-2.5 py-1 rounded-xl">${p.absentCount} غياب</span>` : ''}
+                                    <span class="px-3 py-1 rounded-xl font-black text-xs ${hasEvalInMonth ? 'bg-lime-100 text-emerald-950 border border-lime-300' : 'bg-slate-200/70 text-slate-500'}">
+                                        ${p.grade}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                                <div class="h-full rounded-full ${hasEvalInMonth ? 'bg-gradient-to-r from-emerald-500 to-lime-400' : 'bg-slate-200'} transition-all duration-300" style="width: ${progressPct}%"></div>
+                            </div>
+
+                            ${p.latestNote ? `<p class="text-[11px] text-slate-600 font-semibold pr-1">💬 آخر ملاحظة (${p.latestDate}): ${p.latestNote}</p>` : ''}
                         </div>
-                        <span class="text-emerald-800 font-black">${p.grade}</span>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             } else {
                 const coachDateEvals = (db.dailyEvaluations && db.dailyEvaluations[coachDate]) ? db.dailyEvaluations[coachDate] : {};
                 rankedCoachList = [...activePlayers].map(p => {
@@ -2058,26 +2309,30 @@
                     return { ...p, score: evalData.rawScore || 0, grade: evalData.grade, evalData: evalData };
                 }).sort((a, b) => b.score - a.score);
 
-                htmlCoach = rankedCoachList.map((p, idx) => {
-                    let ev = p.evalData;
-                    let statusBadge = '';
-                    if (ev.attendance === 'late') statusBadge = '<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-md">متأخر</span>';
-                    else if (ev.attendance === 'absent') statusBadge = '<span class="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-md">غائب</span>';
+                htmlCoach = `
+                    <div class="divide-y divide-slate-100 bg-white border border-slate-200/80 rounded-2xl overflow-hidden">
+                        ${rankedCoachList.map((p, idx) => {
+                            let ev = p.evalData;
+                            let statusBadge = '';
+                            if (ev.attendance === 'late') statusBadge = '<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-md">متأخر</span>';
+                            else if (ev.attendance === 'absent') statusBadge = '<span class="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-md">غائب</span>';
 
-                    return `
-                        <div class="p-3.5 bg-white text-xs space-y-1.5 hover:bg-slate-50">
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center font-black text-[11px] text-slate-700">${idx + 1}</span>
-                                    <span class="font-bold text-slate-800 cursor-pointer hover:text-emerald-700" onclick="openPlayerDetailsModal(${p.id})">${p.name} <span class="text-[10px] text-slate-400">(${p.code})</span></span>
-                                    ${statusBadge}
+                            return `
+                                <div class="p-3.5 bg-white text-xs space-y-1.5 hover:bg-slate-50">
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center font-black text-[11px] text-slate-700">${idx + 1}</span>
+                                            <span class="font-bold text-slate-800 cursor-pointer hover:text-emerald-700" onclick="openPlayerDetailsModal(${p.id})">${p.name} <span class="text-[10px] text-slate-400">(${p.code})</span></span>
+                                            ${statusBadge}
+                                        </div>
+                                        <span class="text-emerald-800 font-black">${p.grade}</span>
+                                    </div>
+                                    ${ev.notes ? `<p class="text-[11px] text-slate-500 pr-8">💬 ${ev.notes}</p>` : ''}
                                 </div>
-                                <span class="text-emerald-800 font-black">${p.grade}</span>
-                            </div>
-                            ${ev.notes ? `<p class="text-[11px] text-slate-500 pr-8">💬 ${ev.notes}</p>` : ''}
-                        </div>
-                    `;
-                }).join('');
+                            `;
+                        }).join('')}
+                    </div>
+                `;
             }
 
             const coachPodium = document.getElementById('coach-podium');
@@ -2252,8 +2507,14 @@
         window.onload = function() {
             const coachDateEl = document.getElementById('coach-selected-date');
             const playerDateEl = document.getElementById('player-selected-date');
+            const coachMonthEl = document.getElementById('coach-selected-month');
+
             if (coachDateEl) coachDateEl.value = todayStr;
             if (playerDateEl) playerDateEl.value = todayStr;
+            if (coachMonthEl) {
+                coachMonthEl.value = getCurrentYearMonth();
+                selectedMonthlyArchiveMonth = getCurrentYearMonth();
+            }
 
             showPage('home');
             setAttendance('present');
