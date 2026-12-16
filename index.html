@@ -99,6 +99,31 @@
             opacity: 0.85;
         }
 
+        .monthly-row-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.25rem;
+            padding: 1rem 1.15rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .monthly-row-card:hover {
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 12px 24px -16px rgba(15, 23, 42, 0.18);
+            transform: translateY(-1px);
+        }
+
+        .monthly-row-top1 {
+            background: linear-gradient(135deg, #fffbeb 0%, #ffffff 65%);
+            border-color: rgba(245, 158, 11, 0.45);
+        }
+
+        .monthly-row-unrated {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+            opacity: 0.88;
+        }
+
         @keyframes toastIn {
             from { transform: translateY(-100%) scale(0.92); opacity: 0; }
             to { transform: translateY(0) scale(1); opacity: 1; }
@@ -652,25 +677,25 @@
                             </div>
                         </div>
 
-                        <!-- شريط التحكم المستقل بالشهور (للرجوع لأي شهر سابق بشكل مستقل تماماً) -->
-                        <div id="monthly-archive-toolbar" class="hidden p-4 rounded-2xl bg-gradient-to-l from-emerald-50/90 via-white to-lime-50/70 border border-emerald-200/80 space-y-3 no-print">
+                        <!-- شريط اختيار الشهر المستقل للرجوع لأي شهر سابق -->
+                        <div id="monthly-archive-toolbar" class="hidden rounded-2xl bg-slate-50/90 border border-slate-200/90 p-4 space-y-3 no-print">
                             <div class="flex flex-wrap items-center justify-between gap-3">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="text-xs font-black text-slate-900 flex items-center gap-1.5">
-                                        <i class="fa-solid fa-calendar-days text-emerald-600"></i> شهر الترتيب المستقل:
+                                    <span class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-calendar-days text-emerald-600"></i> الشهر:
                                     </span>
-                                    <input type="month" id="coach-selected-month" onchange="onMonthlyMonthChange()" class="bg-white border border-emerald-300 text-slate-900 text-xs rounded-xl px-3 py-2 font-black focus:outline-none focus:border-emerald-600">
-                                    <button type="button" onclick="stepMonthlyMonth(-1)" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-xs font-black text-slate-800 transition flex items-center gap-1">
-                                        <i class="fa-solid fa-chevron-right text-[10px]"></i> الشهر السابق
+                                    <input type="month" id="coach-selected-month" onchange="onMonthlyMonthChange()" class="bg-white border border-slate-300 text-slate-900 text-xs rounded-xl px-3 py-2 font-black focus:outline-none focus:border-emerald-600">
+                                    <button type="button" onclick="stepMonthlyMonth(-1)" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-800 transition flex items-center gap-1">
+                                        <i class="fa-solid fa-chevron-right text-[10px]"></i> السابق
                                     </button>
-                                    <button type="button" onclick="stepMonthlyMonth(1)" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-xs font-black text-slate-800 transition flex items-center gap-1">
-                                        <span>الشهر التالي</span> <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                                    <button type="button" onclick="stepMonthlyMonth(1)" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-800 transition flex items-center gap-1">
+                                        <span>التالي</span> <i class="fa-solid fa-chevron-left text-[10px]"></i>
                                     </button>
                                     <button type="button" onclick="jumpToCurrentMonth()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition">
-                                        الشهر الحالي
+                                        الحالي
                                     </button>
                                 </div>
-                                <span id="monthly-selected-label" class="text-xs font-black text-emerald-900 bg-lime-200/80 border border-lime-300 px-3 py-1 rounded-full">
+                                <span id="monthly-selected-label" class="text-xs font-black text-emerald-900 bg-lime-100 border border-lime-300 px-3 py-1 rounded-full">
                                     --
                                 </span>
                             </div>
@@ -877,8 +902,8 @@
                     <p class="text-sm font-black text-amber-700 mt-0.5" id="pd-avg-grade">-- / 10</p>
                 </div>
                 <div class="bg-lime-50 p-3 rounded-2xl text-center border border-lime-200/70">
-                    <p class="text-[10px] text-emerald-900 font-bold">تمارين مقيّمة</p>
-                    <p class="text-sm font-black text-emerald-800 mt-0.5" id="pd-eval-count">-- تمرين</p>
+                    <p class="text-[10px] text-emerald-900 font-bold">سجل التمارين</p>
+                    <p class="text-xs font-black text-emerald-800 mt-0.5" id="pd-eval-count">-- تمرين</p>
                 </div>
             </div>
 
@@ -1115,6 +1140,100 @@
             requests: [],
             dailyEvaluations: {}
         };
+
+        function isCountedEvaluationRecord(ev) {
+            if (!ev || typeof ev !== 'object') return false;
+            if (ev.attendance === 'absent') return true;
+            const score = Number(ev.rawScore);
+            return Number.isFinite(score);
+        }
+
+        function getRecordedScoreForRecord(ev) {
+            if (!ev || typeof ev !== 'object') return 0;
+            if (ev.attendance === 'absent') return 0;
+            const score = Number(ev.rawScore);
+            return Number.isFinite(score) ? score : 0;
+        }
+
+        function getPlayerOverallStats(playerId) {
+            let totalScore = 0;
+            let attendedCount = 0;
+            let absentCount = 0;
+
+            Object.keys(db.dailyEvaluations || {}).forEach(date => {
+                const dayMap = db.dailyEvaluations[date];
+                const ev = dayMap ? dayMap[playerId] : null;
+                if (!isCountedEvaluationRecord(ev)) return;
+
+                totalScore += getRecordedScoreForRecord(ev);
+                if (ev.attendance === 'absent') {
+                    absentCount++;
+                } else {
+                    attendedCount++;
+                }
+            });
+
+            const totalSessions = attendedCount + absentCount;
+            const avgScore = totalSessions > 0 ? Number((totalScore / totalSessions).toFixed(2)) : 0;
+
+            return {
+                avgScore,
+                attendedCount,
+                absentCount,
+                totalSessions
+            };
+        }
+
+        function getPlayerAvgScore(playerId) {
+            return getPlayerOverallStats(playerId).avgScore;
+        }
+
+        function getPlayerMonthlyStats(playerId, yearMonth) {
+            const targetMonth = normalizeYearMonth(yearMonth);
+            let totalScore = 0;
+            let attendedCount = 0;
+            let absentCount = 0;
+            let latestNote = '';
+            let latestDate = '';
+
+            const sortedDates = Object.keys(db.dailyEvaluations || {})
+                .filter(date => typeof date === 'string' && date.trim().startsWith(`${targetMonth}-`))
+                .sort((a, b) => a.localeCompare(b));
+
+            sortedDates.forEach(date => {
+                const dayMap = db.dailyEvaluations[date];
+                const ev = dayMap ? dayMap[playerId] : null;
+                if (!ev || typeof ev !== 'object') return;
+
+                if (ev.notes && String(ev.notes).trim()) {
+                    latestNote = String(ev.notes).trim();
+                    latestDate = date;
+                }
+
+                if (!isCountedEvaluationRecord(ev)) return;
+
+                totalScore += getRecordedScoreForRecord(ev);
+                if (ev.attendance === 'absent') {
+                    absentCount++;
+                } else {
+                    attendedCount++;
+                }
+            });
+
+            const totalSessions = attendedCount + absentCount;
+            const avgScore = totalSessions > 0 ? Number((totalScore / totalSessions).toFixed(2)) : 0;
+
+            return {
+                month: targetMonth,
+                avgScore: avgScore,
+                count: attendedCount,
+                absentCount: absentCount,
+                totalSessions: totalSessions,
+                latestNote: latestNote,
+                latestDate: latestDate,
+                grade: totalSessions > 0 ? `${avgScore.toFixed(1)} / 10` : "لم يُقيّم"
+            };
+        }
 
         function isSnapshotCleanAndValid(snapshot) {
             if (!snapshot || typeof snapshot !== 'object') return false;
@@ -1558,74 +1677,6 @@
             refreshUI();
         }
 
-        function isValidMonthlyEvaluationRecord(ev) {
-            if (!ev || typeof ev !== 'object') return false;
-            if (ev.attendance === 'absent') return false;
-            const score = Number(ev.rawScore);
-            return Number.isFinite(score);
-        }
-
-        function getPlayerAvgScore(playerId) {
-            let totalScore = 0;
-            let validCount = 0;
-            Object.keys(db.dailyEvaluations || {}).forEach(date => {
-                const dayMap = db.dailyEvaluations[date];
-                const ev = dayMap ? dayMap[playerId] : null;
-                if (isValidMonthlyEvaluationRecord(ev)) {
-                    totalScore += Number(ev.rawScore);
-                    validCount++;
-                }
-            });
-            return validCount > 0 ? (totalScore / validCount) : 0;
-        }
-
-        function getPlayerMonthlyStats(playerId, yearMonth) {
-            const targetMonth = normalizeYearMonth(yearMonth);
-            let totalScore = 0;
-            let validCount = 0;
-            let absentCount = 0;
-            let latestNote = '';
-            let latestDate = '';
-
-            const sortedDates = Object.keys(db.dailyEvaluations || {})
-                .filter(date => typeof date === 'string' && date.trim().startsWith(`${targetMonth}-`))
-                .sort((a, b) => a.localeCompare(b));
-
-            sortedDates.forEach(date => {
-                const dayMap = db.dailyEvaluations[date];
-                const ev = dayMap ? dayMap[playerId] : null;
-                if (!ev || typeof ev !== 'object') return;
-
-                if (ev.notes && String(ev.notes).trim()) {
-                    latestNote = String(ev.notes).trim();
-                    latestDate = date;
-                }
-
-                if (ev.attendance === 'absent') {
-                    absentCount++;
-                    return;
-                }
-
-                const score = Number(ev.rawScore);
-                if (Number.isFinite(score)) {
-                    totalScore += score;
-                    validCount++;
-                }
-            });
-
-            const avgScore = validCount > 0 ? Number((totalScore / validCount).toFixed(2)) : 0;
-
-            return {
-                month: targetMonth,
-                avgScore: avgScore,
-                count: validCount,
-                absentCount: absentCount,
-                latestNote: latestNote,
-                latestDate: latestDate,
-                grade: validCount > 0 ? `${avgScore.toFixed(1)} / 10` : "لم يُقيّم"
-            };
-        }
-
         function setAttendance(status) {
             currentAttendance = status;
             const btnP = document.getElementById('btn-present');
@@ -1788,21 +1839,11 @@
                 phoneLink.href = player.phone ? `tel:${player.phone}` : "#";
             }
 
-            let totalScore = 0;
-            let count = 0;
-
-            Object.keys(db.dailyEvaluations || {}).forEach(date => {
-                const dayMap = db.dailyEvaluations[date];
-                const ev = dayMap ? dayMap[playerId] : null;
-                if (isValidMonthlyEvaluationRecord(ev)) {
-                    totalScore += Number(ev.rawScore);
-                    count++;
-                }
-            });
-
-            let avgScore = count > 0 ? (totalScore / count).toFixed(1) : "لا يوجد";
-            document.getElementById('pd-avg-grade').innerText = count > 0 ? `${avgScore} / 10` : "لم يُقيّم";
-            document.getElementById('pd-eval-count').innerText = `${count} تمرين`;
+            const overall = getPlayerOverallStats(playerId);
+            document.getElementById('pd-avg-grade').innerText = overall.totalSessions > 0 ? `${overall.avgScore.toFixed(1)} / 10` : "لم يُقيّم";
+            document.getElementById('pd-eval-count').innerText = overall.absentCount > 0
+                ? `${overall.attendedCount} حضور • ${overall.absentCount} غياب`
+                : `${overall.attendedCount} تمرين`;
 
             document.getElementById('modal-player-details').classList.remove('hidden');
         }
@@ -2024,7 +2065,7 @@
                         <p class="text-[11px] sm:text-xs font-black text-slate-900 line-clamp-1 mb-1">${p.name}</p>
                         <div class="w-full ${heightClass} border rounded-t-2xl flex flex-col items-center justify-center px-1">
                             <span class="text-xs sm:text-sm font-black text-emerald-800">${p.grade}</span>
-                            ${typeof p.count === 'number' ? `<span class="text-[10px] font-bold text-slate-500 mt-0.5">${p.count} تمرين</span>` : ''}
+                            ${typeof p.count === 'number' ? `<span class="text-[10px] font-bold text-slate-500 mt-0.5">${p.count} حضور${p.absentCount ? ` • ${p.absentCount} غياب` : ''}</span>` : ''}
                         </div>
                     </div>
                 `;
@@ -2034,7 +2075,7 @@
         function renderMonthlyArchiveToolbar(activeMonth) {
             const labelEl = document.getElementById('monthly-selected-label');
             if (labelEl) {
-                labelEl.innerText = `شهر الترتيب: ${formatArabicMonth(activeMonth)}`;
+                labelEl.innerText = formatArabicMonth(activeMonth);
             }
 
             const chipsContainer = document.getElementById('monthly-quick-chips');
@@ -2059,24 +2100,40 @@
             const container = document.getElementById('monthly-summary-cards');
             if (!container) return;
 
-            const evaluatedPlayers = rankedList.filter(p => p.count > 0);
-            const totalValidSessions = rankedList.reduce((sum, p) => sum + Number(p.count || 0), 0);
+            const evaluatedPlayers = rankedList.filter(p => p.totalSessions > 0);
+            const totalAttended = rankedList.reduce((sum, p) => sum + Number(p.count || 0), 0);
+            const totalAbsent = rankedList.reduce((sum, p) => sum + Number(p.absentCount || 0), 0);
             const topAvg = evaluatedPlayers.length > 0
                 ? `${Math.max(...evaluatedPlayers.map(p => p.avgScore)).toFixed(1)} / 10`
                 : "-- / 10";
 
             container.innerHTML = `
-                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
-                    <span class="block text-[11px] font-bold text-emerald-800">اللاعبون المقيّمون في ${formatArabicMonth(activeMonth)}</span>
-                    <span class="block text-lg font-black text-slate-900 mt-0.5">${evaluatedPlayers.length} / ${rankedList.length}</span>
+                <div class="p-4 rounded-2xl bg-white border border-slate-200/90 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="block text-[11px] font-bold text-slate-500">اللاعبون المقيّمون</span>
+                        <span class="block text-base font-black text-slate-900 mt-0.5">${evaluatedPlayers.length} من ${rankedList.length}</span>
+                    </div>
+                    <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                        <i class="fa-solid fa-users text-sm"></i>
+                    </span>
                 </div>
-                <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
-                    <span class="block text-[11px] font-bold text-amber-800">إجمالي التمارين المقيّمة بالشهر</span>
-                    <span class="block text-lg font-black text-slate-900 mt-0.5">${totalValidSessions} تمرين</span>
+                <div class="p-4 rounded-2xl bg-white border border-slate-200/90 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="block text-[11px] font-bold text-slate-500">حضور وغياب الشهر</span>
+                        <span class="block text-base font-black text-slate-900 mt-0.5">${totalAttended} حضور • ${totalAbsent} غياب</span>
+                    </div>
+                    <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                        <i class="fa-solid fa-calendar-check text-sm"></i>
+                    </span>
                 </div>
-                <div class="p-3.5 rounded-2xl bg-lime-50/80 border border-lime-300/80">
-                    <span class="block text-[11px] font-bold text-emerald-900">أعلى متوسط شهري مسجّل</span>
-                    <span class="block text-lg font-black text-emerald-800 mt-0.5">${topAvg}</span>
+                <div class="p-4 rounded-2xl bg-white border border-slate-200/90 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="block text-[11px] font-bold text-slate-500">أعلى متوسط شهري</span>
+                        <span class="block text-base font-black text-emerald-700 mt-0.5">${topAvg}</span>
+                    </div>
+                    <span class="w-9 h-9 rounded-xl bg-lime-100 text-emerald-800 flex items-center justify-center">
+                        <i class="fa-solid fa-award text-sm"></i>
+                    </span>
                 </div>
             `;
         }
@@ -2106,7 +2163,7 @@
             const pLbDate = document.getElementById('player-lb-date');
             if (cLbDate) {
                 cLbDate.innerText = coachLeaderboardMode === 'monthly'
-                    ? `الترتيب الشهري المستقل لشهر: ${formatArabicMonth(selectedMonth)}`
+                    ? `الترتيب الشهري لشهر: ${formatArabicMonth(selectedMonth)}`
                     : `نتائج لوحة الأوائل ليوم: ${selectedCoachDate}`;
             }
             if (pLbDate) pLbDate.innerText = `تاريخ النتائج: ${selectedPlayerDate}`;
@@ -2248,10 +2305,11 @@
                     const mStats = getPlayerMonthlyStats(p.id, coachMonth);
                     return {
                         ...p,
-                        score: mStats.count > 0 ? mStats.avgScore : -1,
+                        score: mStats.totalSessions > 0 ? mStats.avgScore : -1,
                         avgScore: mStats.avgScore,
                         count: mStats.count,
                         absentCount: mStats.absentCount,
+                        totalSessions: mStats.totalSessions,
                         latestNote: mStats.latestNote,
                         latestDate: mStats.latestDate,
                         grade: mStats.grade
@@ -2259,46 +2317,58 @@
                 }).sort((a, b) =>
                     b.avgScore - a.avgScore ||
                     b.count - a.count ||
+                    a.absentCount - b.absentCount ||
                     String(a.name || '').localeCompare(String(b.name || ''), 'ar')
                 );
 
                 renderMonthlySummaryCards(coachMonth, rankedCoachList);
 
                 htmlCoach = rankedCoachList.map((p, idx) => {
-                    const hasEvalInMonth = p.count > 0;
-                    const rankBadgeStyle = idx === 0
+                    const hasEvalInMonth = p.totalSessions > 0;
+                    const rankBadgeStyle = idx === 0 && hasEvalInMonth
                         ? 'bg-amber-400 text-slate-950'
-                        : (idx === 1 ? 'bg-slate-700 text-white' : (idx === 2 ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-700'));
+                        : (idx === 1 && hasEvalInMonth ? 'bg-slate-800 text-white' : (idx === 2 && hasEvalInMonth ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-700'));
+                    const rowToneClass = !hasEvalInMonth
+                        ? 'monthly-row-unrated'
+                        : (idx === 0 ? 'monthly-row-top1' : 'monthly-row-card');
                     const progressPct = hasEvalInMonth ? Math.min(100, Math.max(0, (p.avgScore / 10) * 100)) : 0;
 
                     return `
-                        <div class="p-4 rounded-2xl border ${hasEvalInMonth ? 'bg-white border-slate-200/90 hover:border-emerald-300' : 'bg-slate-50/80 border-slate-200/60'} text-xs space-y-2.5 transition">
-                            <div class="flex flex-wrap justify-between items-center gap-2">
-                                <div class="flex items-center gap-2.5 flex-wrap">
-                                    <span class="w-7 h-7 rounded-xl ${rankBadgeStyle} flex items-center justify-center font-black text-xs shrink-0">#${idx + 1}</span>
-                                    <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center text-xs shrink-0">${p.avatar || p.name.charAt(0)}</span>
-                                    <div>
-                                        <span class="font-black text-slate-900 text-sm cursor-pointer hover:text-emerald-700" onclick="openPlayerDetailsModal(${p.id})">${p.name}</span>
-                                        <span class="text-[10px] text-slate-500 font-mono font-bold mr-1.5">(${p.code} • ${p.level || ''})</span>
+                        <div class="${rowToneClass} text-xs space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="w-8 h-8 rounded-xl ${rankBadgeStyle} flex items-center justify-center font-black text-xs shrink-0">#${idx + 1}</span>
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center text-xs shrink-0">${p.avatar || p.name.charAt(0)}</div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="font-black text-slate-900 text-sm cursor-pointer hover:text-emerald-700 truncate" onclick="openPlayerDetailsModal(${p.id})">${p.name}</span>
+                                            <span class="text-[10px] text-slate-500 font-mono font-bold bg-slate-100 px-2 py-0.5 rounded-md">${p.code}</span>
+                                            ${p.level ? `<span class="text-[10px] text-emerald-800 font-bold bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md">${p.level}</span>` : ''}
+                                        </div>
+                                        <div class="flex items-center gap-3 text-[11px] font-bold text-slate-500 mt-1 flex-wrap">
+                                            <span><i class="fa-solid fa-dumbbell text-emerald-600 ml-1"></i>${p.count} تمرين</span>
+                                            <span class="${p.absentCount > 0 ? 'text-rose-600 font-black' : ''}"><i class="fa-solid fa-user-xmark ml-1"></i>${p.absentCount} غياب</span>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div class="flex items-center gap-2">
-                                    <span class="bg-emerald-50 text-emerald-900 border border-emerald-200 text-[11px] font-black px-2.5 py-1 rounded-xl">
-                                        ${p.count} تمرين مقيّم
-                                    </span>
-                                    ${p.absentCount > 0 ? `<span class="bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black px-2.5 py-1 rounded-xl">${p.absentCount} غياب</span>` : ''}
-                                    <span class="px-3 py-1 rounded-xl font-black text-xs ${hasEvalInMonth ? 'bg-lime-100 text-emerald-950 border border-lime-300' : 'bg-slate-200/70 text-slate-500'}">
+                                <div class="flex items-center gap-2.5 mr-auto sm:mr-0">
+                                    <span class="px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm ${hasEvalInMonth ? 'bg-slate-900 text-lime-300' : 'bg-slate-200/80 text-slate-500'}">
                                         ${p.grade}
                                     </span>
                                 </div>
                             </div>
 
-                            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                                <div class="h-full rounded-full ${hasEvalInMonth ? 'bg-gradient-to-r from-emerald-500 to-lime-400' : 'bg-slate-200'} transition-all duration-300" style="width: ${progressPct}%"></div>
+                            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                                <div class="h-full rounded-full ${hasEvalInMonth ? (p.absentCount > 0 ? 'bg-amber-400' : 'bg-emerald-500') : 'bg-slate-200'} transition-all duration-300" style="width: ${progressPct}%"></div>
                             </div>
 
-                            ${p.latestNote ? `<p class="text-[11px] text-slate-600 font-semibold pr-1">💬 آخر ملاحظة (${p.latestDate}): ${p.latestNote}</p>` : ''}
+                            ${p.latestNote ? `
+                                <div class="flex items-center justify-between gap-2 text-[11px] text-slate-600 font-semibold bg-slate-50/90 border border-slate-200/70 rounded-xl px-3 py-2">
+                                    <span class="truncate"><i class="fa-regular fa-comment-dots text-emerald-600 ml-1.5"></i>${p.latestNote}</span>
+                                    <span class="text-[10px] text-slate-400 font-mono shrink-0">${p.latestDate}</span>
+                                </div>
+                            ` : ''}
                         </div>
                     `;
                 }).join('');
