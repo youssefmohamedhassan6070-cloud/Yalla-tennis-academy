@@ -1160,20 +1160,25 @@
         }
 
         function getPlayerOverallStats(playerId) {
+            const pid = String(playerId);
             let totalScore = 0;
             let attendedCount = 0;
             let absentCount = 0;
 
             Object.keys(db.dailyEvaluations || {}).forEach(date => {
+                if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) return;
                 const dayMap = db.dailyEvaluations[date];
-                const ev = dayMap ? dayMap[playerId] : null;
+                if (!dayMap || typeof dayMap !== 'object') return;
+                const ev = Object.prototype.hasOwnProperty.call(dayMap, playerId)
+                    ? dayMap[playerId]
+                    : dayMap[pid];
                 if (!isCountedEvaluationRecord(ev)) return;
 
-                totalScore += getRecordedScoreForRecord(ev);
                 if (ev.attendance === 'absent') {
                     absentCount++;
                 } else {
                     attendedCount++;
+                    totalScore += getRecordedScoreForRecord(ev);
                 }
             });
 
@@ -1194,6 +1199,7 @@
 
         function getPlayerMonthlyStats(playerId, yearMonth) {
             const targetMonth = normalizeYearMonth(yearMonth);
+            const pid = String(playerId);
             let totalScore = 0;
             let attendedCount = 0;
             let absentCount = 0;
@@ -1201,12 +1207,17 @@
             let latestDate = '';
 
             const sortedDates = Object.keys(db.dailyEvaluations || {})
-                .filter(date => typeof date === 'string' && date.trim().startsWith(`${targetMonth}-`))
+                .filter(date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date.trim()) && date.trim().startsWith(`${targetMonth}-`))
                 .sort((a, b) => a.localeCompare(b));
 
             sortedDates.forEach(date => {
                 const dayMap = db.dailyEvaluations[date];
-                const ev = dayMap ? dayMap[playerId] : null;
+                if (!dayMap || typeof dayMap !== 'object') return;
+
+                const ev = Object.prototype.hasOwnProperty.call(dayMap, playerId)
+                    ? dayMap[playerId]
+                    : dayMap[pid];
+
                 if (!ev || typeof ev !== 'object') return;
 
                 if (ev.notes && String(ev.notes).trim()) {
@@ -1216,11 +1227,11 @@
 
                 if (!isCountedEvaluationRecord(ev)) return;
 
-                totalScore += getRecordedScoreForRecord(ev);
                 if (ev.attendance === 'absent') {
                     absentCount++;
                 } else {
                     attendedCount++;
+                    totalScore += getRecordedScoreForRecord(ev);
                 }
             });
 
@@ -1229,12 +1240,12 @@
 
             return {
                 month: targetMonth,
-                totalSum: totalSum,
+                totalSum,
                 count: attendedCount,
-                absentCount: absentCount,
-                totalSessions: totalSessions,
-                latestNote: latestNote,
-                latestDate: latestDate,
+                absentCount,
+                totalSessions,
+                latestNote,
+                latestDate,
                 grade: totalSessions > 0 ? `${formatPoints(totalSum)} نقطة` : "لم يُقيّم"
             };
         }
