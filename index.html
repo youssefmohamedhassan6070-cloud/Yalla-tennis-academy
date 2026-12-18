@@ -670,14 +670,13 @@
                             </div>
                             <div class="flex flex-wrap items-center gap-1.5 no-print">
                                 <button onclick="setCoachLeaderboardMode('daily')" id="btn-lb-daily" class="px-3.5 py-2 rounded-xl text-xs font-black joyful-cta transition">الترتيب اليومي</button>
-                                <button onclick="setCoachLeaderboardMode('monthly')" id="btn-lb-monthly" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bright-surface text-slate-700 hover:bg-slate-100 transition">الترتيب الشهري</button>
+                                <button onclick="setCoachLeaderboardMode('monthly')" id="btn-lb-monthly" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bright-surface text-slate-700 hover:bg-slate-100 transition">الترتيب الشهري (مجموع)</button>
                                 <button onclick="window.print()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bright-surface text-slate-800 hover:bg-slate-100 transition flex items-center gap-1.5">
                                     <i class="fa-solid fa-print"></i> طباعة
                                 </button>
                             </div>
                         </div>
 
-                        <!-- شريط اختيار الشهر المستقل للرجوع لأي شهر سابق -->
                         <div id="monthly-archive-toolbar" class="hidden rounded-2xl bg-slate-50/90 border border-slate-200/90 p-4 space-y-3 no-print">
                             <div class="flex flex-wrap items-center justify-between gap-3">
                                 <div class="flex flex-wrap items-center gap-2">
@@ -703,7 +702,6 @@
                             <div id="monthly-quick-chips" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
                         </div>
 
-                        <!-- ملخص إحصائيات الشهر المختار -->
                         <div id="monthly-summary-cards" class="hidden grid-cols-1 sm:grid-cols-3 gap-3"></div>
 
                         <div id="coach-podium" class="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-2"></div>
@@ -898,8 +896,8 @@
                     <p class="text-xs font-black text-emerald-800 mt-0.5" id="pd-level">--</p>
                 </div>
                 <div class="bg-amber-50 p-3 rounded-2xl text-center border border-amber-200/70">
-                    <p class="text-[10px] text-amber-800 font-bold">المتوسط العام</p>
-                    <p class="text-sm font-black text-amber-700 mt-0.5" id="pd-avg-grade">-- / 10</p>
+                    <p class="text-[10px] text-amber-800 font-bold">إجمالي الدرجات</p>
+                    <p class="text-sm font-black text-amber-700 mt-0.5" id="pd-avg-grade">-- نقطة</p>
                 </div>
                 <div class="bg-lime-50 p-3 rounded-2xl text-center border border-lime-200/70">
                     <p class="text-[10px] text-emerald-900 font-bold">سجل التمارين</p>
@@ -1046,26 +1044,7 @@
             const yyyy = today.getFullYear();
             const mm = String(today.getMonth() + 1).padStart(2, '0');
             const dd = String(today.getDate()).padStart(2, '0');
-            return `${yyyy}-${mm}-${dd}`;
-        }
-
-        function getCurrentYearMonth() {
-            return getTodayDateString().slice(0, 7);
-        }
-
-        function normalizeYearMonth(ym) {
-            if (typeof ym === 'string' && /^\d{4}-\d{2}$/.test(ym.trim())) {
-                return ym.trim();
-            }
-            return getCurrentYearMonth();
-        }
-
-        function formatArabicMonth(ym) {
-            const clean = normalizeYearMonth(ym);
-            const [yearStr, monthStr] = clean.split('-');
-            const monthIdx = Number(monthStr) - 1;
-            const monthName = ARABIC_MONTH_NAMES[monthIdx] || monthStr;
-            return `${monthName} ${yearStr} (${clean})`;
+            return `${yyyy}-${mm}-${dd}`; }  function getCurrentYearMonth() { return getTodayDateString().slice(0, 7); }  function normalizeYearMonth(ym) { if (typeof ym === 'string' && /^\d{4}-\d{2}$/.test(ym.trim())) { return ym.trim(); } return getCurrentYearMonth(); }  function formatArabicMonth(ym) { const clean = normalizeYearMonth(ym); const [yearStr, monthStr] = clean.split('-'); const monthIdx = Number(monthStr) - 1; const monthName = ARABIC_MONTH_NAMES[monthIdx] \vert{}\vert{} monthStr; return `${monthName} ${yearStr} (${clean})`;
         }
 
         function shiftYearMonth(ym, deltaMonths) {
@@ -1155,6 +1134,12 @@
             return Number.isFinite(score) ? score : 0;
         }
 
+        function formatPoints(num) {
+            const val = Number(num || 0);
+            const rounded = Number(val.toFixed(2));
+            return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+        }
+
         function getPlayerOverallStats(playerId) {
             let totalScore = 0;
             let attendedCount = 0;
@@ -1174,10 +1159,10 @@
             });
 
             const totalSessions = attendedCount + absentCount;
-            const avgScore = totalSessions > 0 ? Number((totalScore / totalSessions).toFixed(2)) : 0;
+            const totalSum = Number(totalScore.toFixed(2));
 
             return {
-                avgScore,
+                totalSum,
                 attendedCount,
                 absentCount,
                 totalSessions
@@ -1185,7 +1170,7 @@
         }
 
         function getPlayerAvgScore(playerId) {
-            return getPlayerOverallStats(playerId).avgScore;
+            return getPlayerOverallStats(playerId).totalSum;
         }
 
         function getPlayerMonthlyStats(playerId, yearMonth) {
@@ -1197,41 +1182,7 @@
             let latestDate = '';
 
             const sortedDates = Object.keys(db.dailyEvaluations || {})
-                .filter(date => typeof date === 'string' && date.trim().startsWith(`${targetMonth}-`))
-                .sort((a, b) => a.localeCompare(b));
-
-            sortedDates.forEach(date => {
-                const dayMap = db.dailyEvaluations[date];
-                const ev = dayMap ? dayMap[playerId] : null;
-                if (!ev || typeof ev !== 'object') return;
-
-                if (ev.notes && String(ev.notes).trim()) {
-                    latestNote = String(ev.notes).trim();
-                    latestDate = date;
-                }
-
-                if (!isCountedEvaluationRecord(ev)) return;
-
-                totalScore += getRecordedScoreForRecord(ev);
-                if (ev.attendance === 'absent') {
-                    absentCount++;
-                } else {
-                    attendedCount++;
-                }
-            });
-
-            const totalSessions = attendedCount + absentCount;
-            const avgScore = totalSessions > 0 ? Number((totalScore / totalSessions).toFixed(2)) : 0;
-
-            return {
-                month: targetMonth,
-                avgScore: avgScore,
-                count: attendedCount,
-                absentCount: absentCount,
-                totalSessions: totalSessions,
-                latestNote: latestNote,
-                latestDate: latestDate,
-                grade: totalSessions > 0 ? `${avgScore.toFixed(1)} / 10` : "لم يُقيّم"
+                .filter(date => typeof date === 'string' && date.trim().startsWith(`${targetMonth}-`)) .sort((a, b) => a.localeCompare(b));  sortedDates.forEach(date => { const dayMap = db.dailyEvaluations[date]; const ev = dayMap ? dayMap[playerId] : null; if (!ev \vert{}\vert{} typeof ev !== 'object') return;  if (ev.notes && String(ev.notes).trim()) { latestNote = String(ev.notes).trim(); latestDate = date; }  if (!isCountedEvaluationRecord(ev)) return;  totalScore += getRecordedScoreForRecord(ev); if (ev.attendance === 'absent') { absentCount++; } else { attendedCount++; } });  const totalSessions = attendedCount + absentCount; const totalSum = Number(totalScore.toFixed(2));  return { month: targetMonth, totalSum: totalSum, count: attendedCount, absentCount: absentCount, totalSessions: totalSessions, latestNote: latestNote, latestDate: latestDate, grade: totalSessions > 0 ? `${formatPoints(totalSum)} نقطة` : "لم يُقيّم"
             };
         }
 
@@ -1317,37 +1268,7 @@
             return dbFirestore.collection("academy").doc("backup_data").set(cleanPayload, { merge: false }).then(() => {
                 const rtEl = document.getElementById('backup-realtime-status');
                 if (rtEl) {
-                    rtEl.innerText = `باك أب لحظي متزامن (${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })})`;
-                }
-            }).catch(() => {});
-        }
-
-        function run12HourFirebaseBackupIfDue(force = false) {
-            if (isResetOperationInProgress || !hasValidMeaningfulData(db)) return;
-
-            let lastTs = 0;
-            try {
-                lastTs = Number(localStorage.getItem(LAST_12H_BACKUP_TS_KEY) || 0);
-            } catch (_) {}
-
-            const now = Date.now();
-            if (!force && lastTs && (now - lastTs) < TWELVE_HOURS_MS) {
-                return;
-            }
-
-            const snapshot = buildFullSnapshot();
-            dbFirestore.collection("academy").doc("auto_backup_12h").set({
-                ...snapshot,
-                intervalHours: 12,
-                backedUpAtClient: new Date(now).toISOString(),
-                backedUpAt: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: false }).then(() => {
-                try {
-                    localStorage.setItem(LAST_12H_BACKUP_TS_KEY, String(now));
-                } catch (_) {}
-                const statusEl = document.getElementById('auto-backup-status');
-                if (statusEl) {
-                    statusEl.innerText = `نسخة احتياطي كل 12 ساعة (آخر حفظ: ${new Date(now).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })})`;
+                    rtEl.innerText = `باك أب لحظي متزامن (${new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })})`; } }).catch(() => {}); }  function run12HourFirebaseBackupIfDue(force = false) { if (isResetOperationInProgress \vert{}\vert{} !hasValidMeaningfulData(db)) return;  let lastTs = 0; try { lastTs = Number(localStorage.getItem(LAST_12H_BACKUP_TS_KEY) \vert{}\vert{} 0); } catch (_) {}  const now = Date.now(); if (!force && lastTs && (now - lastTs) < TWELVE_HOURS_MS) { return; }  const snapshot = buildFullSnapshot(); dbFirestore.collection("academy").doc("auto_backup_12h").set({ ...snapshot, intervalHours: 12, backedUpAtClient: new Date(now).toISOString(), backedUpAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: false }).then(() => { try { localStorage.setItem(LAST_12H_BACKUP_TS_KEY, String(now)); } catch (_) {} const statusEl = document.getElementById('auto-backup-status'); if (statusEl) { statusEl.innerText = `نسخة احتياطي كل 12 ساعة (آخر حفظ: ${new Date(now).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })})`;
                 }
             }).catch(() => {});
         }
@@ -1448,110 +1369,10 @@
                     syncRealtimeBackupDoc(buildFullSnapshot());
                 }
                 refreshUI();
-                showToast(`تم استرجاع كل البيانات والتقييمات من (${sourceLabel}) بنجاح!`, 'success');
-            }).catch(() => {
-                showToast('تعذر استرجاع البيانات الآن.', 'error');
-            });
-        }
-
-        function restoreLatestAutomaticBackup() {
-            if (!loggedInCoach || !loggedInCoach.isAdmin) {
-                return showToast('استرجاع النسخة الاحتياطية متاح لكابتن أحمد فقط', 'error');
-            }
-
-            const checkBackupDocs = [
-                { ref: dbFirestore.collection("academy").doc("backup_data"), label: "الباك أب اللحظي" },
-                { ref: dbFirestore.collection("academy").doc("auto_backup_12h"), label: "النسخة الاحتياطية الدورية (كل 12 ساعة)" }
-            ];
-
-            checkBackupDocs[0].ref.get().then((docRealtime) => {
-                if (docRealtime.exists && hasValidMeaningfulData(docRealtime.data())) {
-                    return applyRestoredSnapshot(docRealtime.data(), checkBackupDocs[0].label);
-                }
-                return checkBackupDocs[1].ref.get().then((doc12h) => {
-                    if (doc12h.exists && hasValidMeaningfulData(doc12h.data())) {
-                        return applyRestoredSnapshot(doc12h.data(), checkBackupDocs[1].label);
-                    }
-                    const localRaw = localStorage.getItem(FULL_BACKUP_STORAGE_KEY);
-                    if (localRaw) {
-                        const localBackup = JSON.parse(localRaw);
-                        if (hasValidMeaningfulData(localBackup)) {
-                            return applyRestoredSnapshot(localBackup, "النسخة الاحتياطية المحفوظة");
-                        }
-                    }
-                    showToast('لا توجد نسخة احتياطية صالحة متاحة حالياً.', 'info');
-                });
-            }).catch(() => {
-                showToast('حدث خطأ أثناء محاولة الاسترجاع.', 'error');
-            });
-        }
-
-        function resetRegistrationFormView() {
-            const formBox = document.getElementById('reg-form-box');
-            const waitingBox = document.getElementById('reg-waiting-code-box');
-            if (formBox) formBox.classList.remove('hidden');
-            if (waitingBox) waitingBox.classList.add('hidden');
-        }
-
-        function updateSliderUI(type) {
-            const el = document.getElementById(`input-${type}`);
+                showToast(`تم استرجاع كل البيانات والتقييمات من (${sourceLabel}) بنجاح!`, 'success'); }).catch(() => { showToast('تعذر استرجاع البيانات الآن.', 'error'); }); }  function restoreLatestAutomaticBackup() { if (!loggedInCoach \vert{}\vert{} !loggedInCoach.isAdmin) { return showToast('استرجاع النسخة الاحتياطية متاح لكابتن أحمد فقط', 'error'); }  const checkBackupDocs = [ { ref: dbFirestore.collection("academy").doc("backup_data"), label: "الباك أب اللحظي" }, { ref: dbFirestore.collection("academy").doc("auto_backup_12h"), label: "النسخة الاحتياطية الدورية (كل 12 ساعة)" } ];  checkBackupDocs[0].ref.get().then((docRealtime) => { if (docRealtime.exists && hasValidMeaningfulData(docRealtime.data())) { return applyRestoredSnapshot(docRealtime.data(), checkBackupDocs[0].label); } return checkBackupDocs[1].ref.get().then((doc12h) => { if (doc12h.exists && hasValidMeaningfulData(doc12h.data())) { return applyRestoredSnapshot(doc12h.data(), checkBackupDocs[1].label); } const localRaw = localStorage.getItem(FULL_BACKUP_STORAGE_KEY); if (localRaw) { const localBackup = JSON.parse(localRaw); if (hasValidMeaningfulData(localBackup)) { return applyRestoredSnapshot(localBackup, "النسخة الاحتياطية المحفوظة"); } } showToast('لا توجد نسخة احتياطية صالحة متاحة حالياً.', 'info'); }); }).catch(() => { showToast('حدث خطأ أثناء محاولة الاسترجاع.', 'error'); }); }  function resetRegistrationFormView() { const formBox = document.getElementById('reg-form-box'); const waitingBox = document.getElementById('reg-waiting-code-box'); if (formBox) formBox.classList.remove('hidden'); if (waitingBox) waitingBox.classList.add('hidden'); }  function updateSliderUI(type) { const el = document.getElementById(`input-${type}`);
             if (!el) return;
             const val = Number(el.value);
-            const badge = document.getElementById(`val-${type}`);
-            if (!badge) return;
-            badge.innerText = val;
-
-            if (val <= 3) {
-                badge.className = "text-xs font-black px-2.5 py-0.5 rounded-full text-white bg-rose-600 transition-all duration-300";
-            } else if (val <= 6) {
-                badge.className = "text-xs font-black px-2.5 py-0.5 rounded-full text-slate-950 bg-amber-400 transition-all duration-300";
-            } else if (val <= 8) {
-                badge.className = "text-xs font-black px-2.5 py-0.5 rounded-full text-white bg-emerald-600 transition-all duration-300";
-            } else {
-                badge.className = "text-xs font-black px-2.5 py-0.5 rounded-full text-slate-950 bg-lime-400 transition-all duration-300";
-            }
-        }
-
-        function toggleEvalRosterPanel(forceState = null) {
-            isEvalRosterOpen = (typeof forceState === 'boolean') ? forceState : !isEvalRosterOpen;
-            const panel = document.getElementById('eval-roster-panel');
-            if (panel) {
-                if (isEvalRosterOpen) panel.classList.remove('hidden');
-                else panel.classList.add('hidden');
-            }
-            if (isEvalRosterOpen) {
-                renderEvalRosterPanel();
-            }
-        }
-
-        function quickSelectPlayerForEval(playerId) {
-            const searchInput = document.getElementById('coach-player-search');
-            if (searchInput) searchInput.value = '';
-            filterCoachPlayerList();
-
-            const selectEl = document.getElementById('coach-player-select');
-            if (selectEl) {
-                selectEl.value = String(playerId);
-                checkPlayerEvalStatusForSelectedDate();
-            }
-
-            toggleEvalRosterPanel(false);
-            const formCard = document.getElementById('eval-form-card');
-            if (formCard) {
-                formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }
-
-        function renderEvalRosterPanel() {
-            const selectedDate = getSelectedCoachDate();
-            const dateEvals = (db.dailyEvaluations && db.dailyEvaluations[selectedDate]) ? db.dailyEvaluations[selectedDate] : {};
-            const activePlayers = db.players.filter(p => !p.isBlocked);
-
-            const pendingPlayers = activePlayers.filter(p => !dateEvals[p.id]);
-            const donePlayers = activePlayers.filter(p => Boolean(dateEvals[p.id]));
-
-            const badgeEl = document.getElementById('eval-roster-badge');
-            if (badgeEl) badgeEl.innerText = `${pendingPlayers.length} باقي`;
+            const badge = document.getElementById(`val-${type}`); if (!badge) return; badge.innerText = val;  if (val <= 3) { badge.className = "text-xs font-black px-2.5 py-0.5 rounded-full text-white bg-rose-600 transition-all duration-300"; } else if (val <= 6) { badge.className = "text-xs font-black px-2.5 py-0.5 rounded-full text-slate-950 bg-amber-400 transition-all duration-300"; } else if (val <= 8) { badge.className = "text-xs font-black px-2.5 py-0.5 rounded-full text-white bg-emerald-600 transition-all duration-300"; } else { badge.className = "text-xs font-black px-2.5 py-0.5 rounded-full text-slate-950 bg-lime-400 transition-all duration-300"; } }  function toggleEvalRosterPanel(forceState = null) { isEvalRosterOpen = (typeof forceState === 'boolean') ? forceState : !isEvalRosterOpen; const panel = document.getElementById('eval-roster-panel'); if (panel) { if (isEvalRosterOpen) panel.classList.remove('hidden'); else panel.classList.add('hidden'); } if (isEvalRosterOpen) { renderEvalRosterPanel(); } }  function quickSelectPlayerForEval(playerId) { const searchInput = document.getElementById('coach-player-search'); if (searchInput) searchInput.value = ''; filterCoachPlayerList();  const selectEl = document.getElementById('coach-player-select'); if (selectEl) { selectEl.value = String(playerId); checkPlayerEvalStatusForSelectedDate(); }  toggleEvalRosterPanel(false); const formCard = document.getElementById('eval-form-card'); if (formCard) { formCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }  function renderEvalRosterPanel() { const selectedDate = getSelectedCoachDate(); const dateEvals = (db.dailyEvaluations && db.dailyEvaluations[selectedDate]) ? db.dailyEvaluations[selectedDate] : {}; const activePlayers = db.players.filter(p => !p.isBlocked);  const pendingPlayers = activePlayers.filter(p => !dateEvals[p.id]); const donePlayers = activePlayers.filter(p => Boolean(dateEvals[p.id]));  const badgeEl = document.getElementById('eval-roster-badge'); if (badgeEl) badgeEl.innerText = `${pendingPlayers.length} باقي`;
 
             const pendCountEl = document.getElementById('roster-pending-count');
             const doneCountEl = document.getElementById('roster-done-count');
@@ -1569,7 +1390,7 @@
                                 <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">${p.avatar || p.name.charAt(0)}</span>
                                 <div class="truncate">
                                     <span class="block text-xs font-black text-slate-900 truncate">${p.name}</span>
-                                    <span class="block text-[10px] text-slate-500 font-mono font-bold">${p.code} • ${p.level}</span>
+                                    <span class="block text-[10px] text-slate-500 font-mono font-bold">${p.code} •${p.level}</span>
                                 </div>
                             </div>
                             <span class="text-[10px] font-black bg-slate-900 group-hover:bg-emerald-600 text-lime-300 group-hover:text-white px-2.5 py-1 rounded-lg shrink-0 transition">
@@ -1649,25 +1470,14 @@
 
             ['eval', 'leaderboard', 'players', 'coaches'].forEach(t => {
                 const tabEl = document.getElementById(`coach-tab-${t}`);
-                const btnEl = document.getElementById(`tab-btn-${t}`);
-                const mBtnEl = document.getElementById(`mnav-${t}`);
+                const btnEl = document.getElementById(`tab-btn-${t}`); const mBtnEl = document.getElementById(`mnav-${t}`);
                 if (tabEl) tabEl.classList.add('hidden');
                 if (btnEl) btnEl.className = "w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-extrabold text-slate-700 hover:bg-emerald-50 transition";
                 if (mBtnEl) mBtnEl.className = "flex flex-col items-center gap-1 text-[10px] font-extrabold text-slate-500";
             });
 
-            const targetTab = document.getElementById(`coach-tab-${tabName}`);
-            const targetBtn = document.getElementById(`tab-btn-${tabName}`);
-            const targetMBtn = document.getElementById(`mnav-${tabName}`);
-            if (targetTab) targetTab.classList.remove('hidden');
-            if (targetBtn) targetBtn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-black joyful-cta transition";
-            if (targetMBtn) targetMBtn.className = "flex flex-col items-center gap-1 text-[10px] font-black text-emerald-700";
-        }
-
-        function setPlayerFilter(filter) {
-            currentPlayerFilter = filter;
-            ['all', 'active', 'blocked', 'star'].forEach(f => {
-                const btn = document.getElementById(`pf-btn-${f}`);
+            const targetTab = document.getElementById(`coach-tab-${tabName}`); const targetBtn = document.getElementById(`tab-btn-${tabName}`);
+            const targetMBtn = document.getElementById(`mnav-${tabName}`); if (targetTab) targetTab.classList.remove('hidden'); if (targetBtn) targetBtn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-xs font-black joyful-cta transition"; if (targetMBtn) targetMBtn.className = "flex flex-col items-center gap-1 text-[10px] font-black text-emerald-700"; }  function setPlayerFilter(filter) { currentPlayerFilter = filter; ['all', 'active', 'blocked', 'star'].forEach(f => { const btn = document.getElementById(`pf-btn-${f}`);
                 if (btn) {
                     btn.className = (f === filter)
                         ? "px-3 py-1.5 rounded-xl font-black text-[11px] joyful-cta transition"
@@ -1757,54 +1567,7 @@
 
             if (existingEval) {
                 if (alertBox) alertBox.classList.remove('hidden');
-                if (alertText) alertText.innerHTML = `<i class="fa-solid fa-lock text-amber-600"></i> تم تقييم هذا الطالب في (${selectedDate}) بواسطة (${existingEval.coachName || 'الكابتن'}) بالدرجة: ${existingEval.grade}.`;
-
-                if (loggedInCoach && loggedInCoach.isAdmin) {
-                    if (overrideBtn) overrideBtn.classList.remove('hidden');
-                } else {
-                    if (overrideBtn) overrideBtn.classList.add('hidden');
-                }
-
-                if (evalInputs) evalInputs.classList.add('opacity-40', 'pointer-events-none');
-            } else {
-                if (alertBox) alertBox.classList.add('hidden');
-                if (overrideBtn) overrideBtn.classList.add('hidden');
-                if (evalInputs) evalInputs.classList.remove('opacity-40', 'pointer-events-none');
-            }
-        }
-
-        function enableAdminEditOverride() {
-            if (!loggedInCoach || !loggedInCoach.isAdmin) return showToast('هذه الصلاحية لكابتن أحمد (الأدمن) فقط', 'error');
-            const evalInputs = document.getElementById('eval-inputs-container');
-            if (evalInputs) evalInputs.classList.remove('opacity-40', 'pointer-events-none');
-            showToast('تم تفعيل إمكانية التعديل بصلاحية كابتن أحمد الأدمن', 'info');
-        }
-
-        function saveEvaluation() {
-            const selectedDate = getSelectedCoachDate();
-            const pId = document.getElementById('coach-player-select').value;
-            if (!pId) return showToast('اختر لاعباً أولاً للتقييم', 'error');
-
-            if (!db.dailyEvaluations[selectedDate]) {
-                db.dailyEvaluations[selectedDate] = {};
-            }
-
-            if (db.dailyEvaluations[selectedDate][pId] && (!loggedInCoach || !loggedInCoach.isAdmin)) {
-                return showToast('تم تقييم هذا الطالب بالفعل اليوم! التعديل متاح فقط لكابتن أحمد.', 'error');
-            }
-
-            const fit = parseFloat(document.getElementById('input-fitness').value);
-            const ten = parseFloat(document.getElementById('input-tennis').value);
-            const effEl = document.getElementById('input-efficiency');
-            const eff = effEl ? parseFloat(effEl.value) : 8;
-            const notes = document.getElementById('input-notes').value.trim() || "لا توجد ملاحظات إضافية.";
-
-            let rawAvg = (fit + ten + eff) / 3;
-            if (currentAttendance === 'late') rawAvg -= 1.0;
-            if (currentAttendance === 'absent') rawAvg = 0;
-            if (rawAvg < 0) rawAvg = 0;
-
-            let gradeStr = currentAttendance === 'absent' ? "غائب (0/10)" : `${rawAvg.toFixed(1)} / 10`;
+                if (alertText) alertText.innerHTML = `<i class="fa-solid fa-lock text-amber-600"></i> تم تقييم هذا الطالب في (${selectedDate}) بواسطة (${existingEval.coachName || 'الكابتن'}) بالدرجة: ${existingEval.grade}.`;  if (loggedInCoach && loggedInCoach.isAdmin) { if (overrideBtn) overrideBtn.classList.remove('hidden'); } else { if (overrideBtn) overrideBtn.classList.add('hidden'); }  if (evalInputs) evalInputs.classList.add('opacity-40', 'pointer-events-none'); } else { if (alertBox) alertBox.classList.add('hidden'); if (overrideBtn) overrideBtn.classList.add('hidden'); if (evalInputs) evalInputs.classList.remove('opacity-40', 'pointer-events-none'); } }  function enableAdminEditOverride() { if (!loggedInCoach \vert{}\vert{} !loggedInCoach.isAdmin) return showToast('هذه الصلاحية لكابتن أحمد (الأدمن) فقط', 'error'); const evalInputs = document.getElementById('eval-inputs-container'); if (evalInputs) evalInputs.classList.remove('opacity-40', 'pointer-events-none'); showToast('تم تفعيل إمكانية التعديل بصلاحية كابتن أحمد الأدمن', 'info'); }  function saveEvaluation() { const selectedDate = getSelectedCoachDate(); const pId = document.getElementById('coach-player-select').value; if (!pId) return showToast('اختر لاعباً أولاً للتقييم', 'error');  if (!db.dailyEvaluations[selectedDate]) { db.dailyEvaluations[selectedDate] = {}; }  if (db.dailyEvaluations[selectedDate][pId] && (!loggedInCoach \vert{}\vert{} !loggedInCoach.isAdmin)) { return showToast('تم تقييم هذا الطالب بالفعل اليوم! التعديل متاح فقط لكابتن أحمد.', 'error'); }  const fit = parseFloat(document.getElementById('input-fitness').value); const ten = parseFloat(document.getElementById('input-tennis').value); const effEl = document.getElementById('input-efficiency'); const eff = effEl ? parseFloat(effEl.value) : 8; const notes = document.getElementById('input-notes').value.trim() \vert{}\vert{} "لا توجد ملاحظات إضافية.";  let rawAvg = (fit + ten + eff) / 3; if (currentAttendance === 'late') rawAvg -= 1.0; if (currentAttendance === 'absent') rawAvg = 0; if (rawAvg < 0) rawAvg = 0;  let gradeStr = currentAttendance === 'absent' ? "غائب (0/10)" : `${rawAvg.toFixed(1)} / 10`;
 
             db.dailyEvaluations[selectedDate][pId] = {
                 fitness: fit,
@@ -1836,46 +1599,10 @@
             document.getElementById('pd-phone').innerText = phoneVal;
             const phoneLink = document.getElementById('pd-phone-link');
             if (phoneLink) {
-                phoneLink.href = player.phone ? `tel:${player.phone}` : "#";
-            }
-
-            const overall = getPlayerOverallStats(playerId);
-            document.getElementById('pd-avg-grade').innerText = overall.totalSessions > 0 ? `${overall.avgScore.toFixed(1)} / 10` : "لم يُقيّم";
+                phoneLink.href = player.phone ? `tel:${player.phone}` : "#"; }  const overall = getPlayerOverallStats(playerId); document.getElementById('pd-avg-grade').innerText = overall.totalSessions > 0 ? `${formatPoints(overall.totalSum)} نقطة` : "لم يُقيّم";
             document.getElementById('pd-eval-count').innerText = overall.absentCount > 0
                 ? `${overall.attendedCount} حضور • ${overall.absentCount} غياب`
-                : `${overall.attendedCount} تمرين`;
-
-            document.getElementById('modal-player-details').classList.remove('hidden');
-        }
-
-        function promptDeletePlayerModal(playerId) {
-            if (!loggedInCoach || !loggedInCoach.isAdmin) return showToast('حذف اللاعبين متاح لكابتن أحمد فقط', 'error');
-            let player = db.players.find(p => p.id === playerId);
-            if (player) {
-                playerToDeleteId = playerId;
-                document.getElementById('del-modal-name').innerText = player.name;
-                document.getElementById('del-modal-code').innerText = player.code;
-                document.getElementById('del-modal-avatar').innerText = player.avatar || player.name.charAt(0);
-                document.getElementById('modal-delete-confirm').classList.remove('hidden');
-            }
-        }
-
-        function confirmExecuteDeletePlayer() {
-            if (!playerToDeleteId) return;
-            let player = db.players.find(p => p.id === playerToDeleteId);
-            if (player) {
-                const remainingPlayers = db.players.filter(p => p.id !== playerToDeleteId);
-                db.players = remainingPlayers;
-
-                Object.keys(db.dailyEvaluations || {}).forEach(date => {
-                    if (db.dailyEvaluations[date] && db.dailyEvaluations[date][playerToDeleteId]) {
-                        delete db.dailyEvaluations[date][playerToDeleteId];
-                    }
-                });
-
-                saveData({ allowEmptyOverwrite: remainingPlayers.length === 0 });
-                closeModals();
-                showToast(`تم حذف الطالب (${player.name}) نهائياً من الأكاديمية`, 'info');
+                : `${overall.attendedCount} تمرين`;  document.getElementById('modal-player-details').classList.remove('hidden'); }  function promptDeletePlayerModal(playerId) { if (!loggedInCoach \vert{}\vert{} !loggedInCoach.isAdmin) return showToast('حذف اللاعبين متاح لكابتن أحمد فقط', 'error'); let player = db.players.find(p => p.id === playerId); if (player) { playerToDeleteId = playerId; document.getElementById('del-modal-name').innerText = player.name; document.getElementById('del-modal-code').innerText = player.code; document.getElementById('del-modal-avatar').innerText = player.avatar \vert{}\vert{} player.name.charAt(0); document.getElementById('modal-delete-confirm').classList.remove('hidden'); } }  function confirmExecuteDeletePlayer() { if (!playerToDeleteId) return; let player = db.players.find(p => p.id === playerToDeleteId); if (player) { const remainingPlayers = db.players.filter(p => p.id !== playerToDeleteId); db.players = remainingPlayers;  Object.keys(db.dailyEvaluations \vert{}\vert{} {}).forEach(date => { if (db.dailyEvaluations[date] && db.dailyEvaluations[date][playerToDeleteId]) { delete db.dailyEvaluations[date][playerToDeleteId]; } });  saveData({ allowEmptyOverwrite: remainingPlayers.length === 0 }); closeModals(); showToast(`تم حذف الطالب (${player.name}) نهائياً من الأكاديمية`, 'info');
                 playerToDeleteId = null;
             }
         }
@@ -1908,7 +1635,7 @@
             let select = document.getElementById('coach-login-name');
             if (select) {
                 let activeCoaches = db.coaches.filter(c => !c.isBlocked);
-                select.innerHTML = activeCoaches.map(c => `<option value="${c.name}">${c.name} ${c.isAdmin ? '(Admin)' : '(Co-Admin)'}</option>`).join('');
+                select.innerHTML = activeCoaches.map(c => `<option value="${c.name}">${c.name}${c.isAdmin ? '(Admin)' : '(Co-Admin)'}</option>`).join('');
             }
             document.getElementById('coach-pass').value = '';
             document.getElementById('modal-coach-login').classList.remove('hidden');
@@ -1940,23 +1667,7 @@
             let coach = db.coaches.find(c => c.id === id);
             if (coach) {
                 selectedCoachForPassChangeId = id;
-                document.getElementById('target-coach-name-display').innerText = `كابتن: ${coach.name}`;
-                document.getElementById('target-coach-new-pass-input').value = '';
-                document.getElementById('modal-admin-coach-pass').classList.remove('hidden');
-            }
-        }
-
-        function submitAdminCoachPassChange() {
-            if (!selectedCoachForPassChangeId) return;
-            let newPass = document.getElementById('target-coach-new-pass-input').value.trim();
-            if (!newPass) return showToast('من فضلك أدخل كلمة المرور الجديدة', 'error');
-
-            let coach = db.coaches.find(c => c.id === selectedCoachForPassChangeId);
-            if (coach) {
-                coach.pass = newPass;
-                saveData();
-                closeModals();
-                showToast(`تم تغيير مرور الكابتن (${coach.name}) بنجاح!`, 'success');
+                document.getElementById('target-coach-name-display').innerText = `كابتن: ${coach.name}`; document.getElementById('target-coach-new-pass-input').value = ''; document.getElementById('modal-admin-coach-pass').classList.remove('hidden'); } }  function submitAdminCoachPassChange() { if (!selectedCoachForPassChangeId) return; let newPass = document.getElementById('target-coach-new-pass-input').value.trim(); if (!newPass) return showToast('من فضلك أدخل كلمة المرور الجديدة', 'error');  let coach = db.coaches.find(c => c.id === selectedCoachForPassChangeId); if (coach) { coach.pass = newPass; saveData(); closeModals(); showToast(`تم تغيير مرور الكابتن (${coach.name}) بنجاح!`, 'success');
             }
         }
 
@@ -1983,36 +1694,12 @@
                 if (coachObj.isBlocked) return showToast('حسابك موقوف حالياً من الإدارة', 'error');
                 loggedInCoach = coachObj;
                 closeModals();
-                document.getElementById('coach-welcome-title').innerText = `لوحة ${coachObj.name}`;
-                const mobTitle = document.getElementById('coach-welcome-mobile');
-                if (mobTitle) mobTitle.innerText = `لوحة ${coachObj.name}`;
+                document.getElementById('coach-welcome-title').innerText = `لوحة ${coachObj.name}`; const mobTitle = document.getElementById('coach-welcome-mobile'); if (mobTitle) mobTitle.innerText = `لوحة ${coachObj.name}`;
                 document.getElementById('coach-role-badge').innerText = coachObj.isAdmin ? 'Admin (الرئيسي - كابتن أحمد)' : 'Co-Admin (مشرف مساعد)';
 
                 showPage('coach');
                 switchCoachTab('eval');
-                showToast(`أهلاً بك ${coachObj.name}، تم تسجيل الدخول بنجاح`, 'success');
-            } else {
-                showToast('كلمة المرور غير صحيحة!', 'error');
-            }
-        }
-
-        function loginPlayerWithCode() {
-            let inputCode = document.getElementById('login-player-code-input').value.trim().toUpperCase();
-            if (!inputCode) return showToast('من فضلك أدخل كودك الخاص', 'info');
-
-            let player = db.players.find(p => p.code && p.code.toUpperCase() === inputCode);
-            if (!player) {
-                return showToast('الكود غير صحيح، تأكد منه وأعد المحاولة!', 'error');
-            }
-
-            if (player.isBlocked) {
-                return showToast('كود الحساب الخاص بك موقوف حالياً من الإدارة.', 'error');
-            }
-
-            loggedInPlayerId = player.id;
-            closeModals();
-            showPage('player');
-            showToast(`أهلاً بك يا بطل (${player.name}) في لوحة النتائج!`, 'success');
+                showToast(`أهلاً بك ${coachObj.name}، تم تسجيل الدخول بنجاح`, 'success'); } else { showToast('كلمة المرور غير صحيحة!', 'error'); } }  function loginPlayerWithCode() { let inputCode = document.getElementById('login-player-code-input').value.trim().toUpperCase(); if (!inputCode) return showToast('من فضلك أدخل كودك الخاص', 'info');  let player = db.players.find(p => p.code && p.code.toUpperCase() === inputCode); if (!player) { return showToast('الكود غير صحيح، تأكد منه وأعد المحاولة!', 'error'); }  if (player.isBlocked) { return showToast('كود الحساب الخاص بك موقوف حالياً من الإدارة.', 'error'); }  loggedInPlayerId = player.id; closeModals(); showPage('player'); showToast(`أهلاً بك يا بطل (${player.name}) في لوحة النتائج!`, 'success');
         }
 
         function logout() {
@@ -2064,8 +1751,7 @@
                         </div>
                         <p class="text-[11px] sm:text-xs font-black text-slate-900 line-clamp-1 mb-1">${p.name}</p>
                         <div class="w-full ${heightClass} border rounded-t-2xl flex flex-col items-center justify-center px-1">
-                            <span class="text-xs sm:text-sm font-black text-emerald-800">${p.grade}</span>
-                            ${typeof p.count === 'number' ? `<span class="text-[10px] font-bold text-slate-500 mt-0.5">${p.count} حضور${p.absentCount ? ` • ${p.absentCount} غياب` : ''}</span>` : ''}
+                            <span class="text-xs sm:text-sm font-black text-emerald-800">${p.grade}</span>${typeof p.count === 'number' ? `<span class="text-[10px] font-bold text-slate-500 mt-0.5">${p.count} حضور${p.absentCount ? ` • ${p.absentCount} غياب` : ''}</span>` : ''}
                         </div>
                     </div>
                 `;
@@ -2088,600 +1774,4 @@
                     <button type="button" onclick="selectArchiveMonth('${ym}')" class="px-2.5 py-1 rounded-xl text-[11px] font-black transition ${
                         isSelected
                             ? 'bg-slate-900 text-lime-300 shadow-xs'
-                            : 'bg-white hover:bg-emerald-50 text-slate-700 border border-slate-200'
-                    }">
-                        ${formatArabicMonth(ym)}
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function renderMonthlySummaryCards(activeMonth, rankedList) {
-            const container = document.getElementById('monthly-summary-cards');
-            if (!container) return;
-
-            const evaluatedPlayers = rankedList.filter(p => p.totalSessions > 0);
-            const totalAttended = rankedList.reduce((sum, p) => sum + Number(p.count || 0), 0);
-            const totalAbsent = rankedList.reduce((sum, p) => sum + Number(p.absentCount || 0), 0);
-            const topAvg = evaluatedPlayers.length > 0
-                ? `${Math.max(...evaluatedPlayers.map(p => p.avgScore)).toFixed(1)} / 10`
-                : "-- / 10";
-
-            container.innerHTML = `
-                <div class="p-4 rounded-2xl bg-white border border-slate-200/90 flex items-center justify-between gap-3">
-                    <div>
-                        <span class="block text-[11px] font-bold text-slate-500">اللاعبون المقيّمون</span>
-                        <span class="block text-base font-black text-slate-900 mt-0.5">${evaluatedPlayers.length} من ${rankedList.length}</span>
-                    </div>
-                    <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-                        <i class="fa-solid fa-users text-sm"></i>
-                    </span>
-                </div>
-                <div class="p-4 rounded-2xl bg-white border border-slate-200/90 flex items-center justify-between gap-3">
-                    <div>
-                        <span class="block text-[11px] font-bold text-slate-500">حضور وغياب الشهر</span>
-                        <span class="block text-base font-black text-slate-900 mt-0.5">${totalAttended} حضور • ${totalAbsent} غياب</span>
-                    </div>
-                    <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                        <i class="fa-solid fa-calendar-check text-sm"></i>
-                    </span>
-                </div>
-                <div class="p-4 rounded-2xl bg-white border border-slate-200/90 flex items-center justify-between gap-3">
-                    <div>
-                        <span class="block text-[11px] font-bold text-slate-500">أعلى متوسط شهري</span>
-                        <span class="block text-base font-black text-emerald-700 mt-0.5">${topAvg}</span>
-                    </div>
-                    <span class="w-9 h-9 rounded-xl bg-lime-100 text-emerald-800 flex items-center justify-center">
-                        <i class="fa-solid fa-award text-sm"></i>
-                    </span>
-                </div>
-            `;
-        }
-
-        function refreshUI() {
-            const selectedCoachDate = getSelectedCoachDate();
-            const selectedPlayerDate = getSelectedPlayerDate();
-            const selectedMonth = ensureMonthlyMonthSelection();
-
-            const stTotal = document.getElementById('stat-total-players');
-            const stEval = document.getElementById('stat-evaluated-today');
-            const stReq = document.getElementById('stat-pending-requests');
-
-            const activePlayers = db.players.filter(p => !p.isBlocked);
-            const dateEvals = (db.dailyEvaluations && db.dailyEvaluations[selectedCoachDate]) ? db.dailyEvaluations[selectedCoachDate] : {};
-            const evalsTodayCount = Object.keys(dateEvals).length;
-            const remainingToEval = activePlayers.filter(p => !dateEvals[p.id]).length;
-
-            if (stTotal) stTotal.innerText = activePlayers.length;
-            if (stEval) stEval.innerText = evalsTodayCount;
-            if (stReq) stReq.innerText = db.requests.length;
-
-            const badgeEl = document.getElementById('eval-roster-badge');
-            if (badgeEl) badgeEl.innerText = `${remainingToEval} باقي`;
-
-            const cLbDate = document.getElementById('coach-lb-date');
-            const pLbDate = document.getElementById('player-lb-date');
-            if (cLbDate) {
-                cLbDate.innerText = coachLeaderboardMode === 'monthly'
-                    ? `الترتيب الشهري لشهر: ${formatArabicMonth(selectedMonth)}`
-                    : `نتائج لوحة الأوائل ليوم: ${selectedCoachDate}`;
-            }
-            if (pLbDate) pLbDate.innerText = `تاريخ النتائج: ${selectedPlayerDate}`;
-
-            filterCoachPlayerList();
-            if (isEvalRosterOpen) renderEvalRosterPanel();
-
-            const tabCoachesBtn = document.getElementById('tab-btn-coaches');
-            const mNavCoachesBtn = document.getElementById('mnav-coaches');
-            if (tabCoachesBtn) {
-                if (loggedInCoach && loggedInCoach.isAdmin) {
-                    tabCoachesBtn.classList.remove('hidden');
-                    if (mNavCoachesBtn) mNavCoachesBtn.classList.remove('hidden');
-                } else {
-                    tabCoachesBtn.classList.add('hidden');
-                    if (mNavCoachesBtn) mNavCoachesBtn.classList.add('hidden');
-                }
-            }
-
-            let adminPlayersList = document.getElementById('admin-players-list');
-            if (adminPlayersList) {
-                const isAdmin = loggedInCoach && loggedInCoach.isAdmin;
-                let filteredPlayers = [...db.players];
-
-                if (currentPlayerFilter === 'active') {
-                    filteredPlayers = filteredPlayers.filter(p => !p.isBlocked);
-                } else if (currentPlayerFilter === 'blocked') {
-                    filteredPlayers = filteredPlayers.filter(p => p.isBlocked);
-                } else if (currentPlayerFilter === 'star') {
-                    filteredPlayers = filteredPlayers.filter(p => getPlayerAvgScore(p.id) >= 8.0);
-                }
-
-                if (filteredPlayers.length === 0) {
-                    adminPlayersList.innerHTML = `<p class="text-xs text-slate-400 font-bold p-5 text-center">لا يوجد لاعبين مطبق عليهم هذا الفلتر حالياً.</p>`;
-                } else {
-                    adminPlayersList.innerHTML = filteredPlayers.map(p => {
-                        let avgScore = getPlayerAvgScore(p.id);
-                        let isStar = avgScore >= 8.0;
-
-                        return `
-                            <div class="flex justify-between items-center bg-white p-3.5 text-xs hover:bg-slate-50 transition">
-                                <div class="flex items-center gap-3 cursor-pointer" onclick="openPlayerDetailsModal(${p.id})">
-                                    <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center text-xs shrink-0">${p.avatar || p.name.charAt(0)}</span>
-                                    <div>
-                                        <span class="font-bold text-slate-900 flex items-center gap-1.5">
-                                            ${p.name}
-                                            ${isStar ? '<i class="fa-solid fa-star text-amber-500 text-xs"></i>' : ''}
-                                        </span>
-                                        <div class="flex items-center gap-1.5 mt-0.5">
-                                            <span class="text-[10px] bg-slate-100 px-2 py-0.5 rounded-md text-slate-800 font-mono font-bold">${p.code}</span>
-                                            <span class="text-[10px] text-slate-500 font-semibold">(${p.level})</span>
-                                            ${p.isBlocked ? '<span class="text-rose-600 font-bold text-[10px]">(موقوف)</span>' : '<span class="text-emerald-700 font-bold text-[10px]">(شغال)</span>'}
-                                        </div>
-                                    </div>
-                                </div>
-                                ${isAdmin ? `
-                                    <div class="flex items-center gap-1.5">
-                                        <button onclick="toggleBlockPlayer(${p.id})" class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold ${p.isBlocked ? 'bg-emerald-600 text-white' : 'bg-amber-400 text-slate-950'}">${p.isBlocked ? 'تفعيل' : 'إيقاف'}</button>
-                                        <button onclick="promptDeletePlayerModal(${p.id})" class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold bg-rose-600 text-white hover:bg-rose-700"><i class="fa-solid fa-trash"></i></button>
-                                    </div>
-                                ` : ''}
-                            </div>
-                        `;
-                    }).join('');
-                }
-            }
-
-            let adminCoachesList = document.getElementById('admin-coaches-list');
-            if (adminCoachesList && loggedInCoach && loggedInCoach.isAdmin) {
-                let coaches = db.coaches.filter(c => !c.isAdmin);
-                if (coaches.length === 0) {
-                    adminCoachesList.innerHTML = `<p class="text-xs text-slate-400 p-4">لا يوجد كباتن مساعدين بعد.</p>`;
-                } else {
-                    adminCoachesList.innerHTML = coaches.map(c => `
-                        <div class="flex justify-between items-center bg-white p-3.5 text-xs">
-                            <div>
-                                <span class="font-bold text-slate-800">${c.name}</span>
-                                ${c.isBlocked ? '<span class="text-rose-600 font-bold text-[10px] mr-1">(موقوف)</span>' : ''}
-                            </div>
-                            <div class="flex gap-1.5">
-                                <button onclick="openAdminCoachPassModal(${c.id})" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-amber-400 text-slate-950">تغيير السر</button>
-                                <button onclick="toggleBlockCoach(${c.id})" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold ${c.isBlocked ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${c.isBlocked ? 'تفعيل' : 'إيقاف'}</button>
-                            </div>
-                        </div>
-                    `).join('');
-                }
-            }
-
-            let reqContainer = document.getElementById('requests-list');
-            if (reqContainer) {
-                if (db.requests.length === 0) {
-                    reqContainer.innerHTML = `<p class="text-xs text-slate-400">لا توجد طلبات معلقة.</p>`;
-                } else {
-                    reqContainer.innerHTML = db.requests.map(r => `
-                        <div class="flex justify-between items-center bright-surface p-3 rounded-xl text-xs">
-                            <span class="text-slate-800 font-bold">${r.name} (${r.age} سنة)</span>
-                            <div class="flex gap-1.5">
-                                <button onclick="approveReq(${r.id})" class="bg-emerald-600 px-2.5 py-1 rounded-lg text-white font-bold">قبول</button>
-                                <button onclick="rejectReq(${r.id})" class="bg-rose-600 px-2.5 py-1 rounded-lg text-white font-bold">رفض</button>
-                            </div>
-                        </div>
-                    `).join('');
-                }
-            }
-
-            renderLeaderboards();
-
-            if (loggedInPlayerId) {
-                let player = db.players.find(p => p.id === loggedInPlayerId);
-                if (player) {
-                    const pName = document.getElementById('p-display-name');
-                    const pMeta = document.getElementById('p-display-meta');
-                    const pAvatar = document.getElementById('player-avatar');
-                    if (pName) pName.innerText = `${player.name} (${player.code})`;
-                    if (pMeta) pMeta.innerText = `مستوى: ${player.level}`;
-                    if (pAvatar) pAvatar.innerText = player.avatar || player.name.charAt(0);
-                }
-            }
-
-            updateSliderUI('fitness');
-            updateSliderUI('tennis');
-            updateSliderUI('efficiency');
-        }
-
-        function renderLeaderboards() {
-            const coachDate = getSelectedCoachDate();
-            const playerDate = getSelectedPlayerDate();
-            const coachMonth = ensureMonthlyMonthSelection();
-
-            const activePlayers = db.players.filter(p => !p.isBlocked);
-
-            let rankedCoachList = [];
-            let htmlCoach = '';
-
-            if (coachLeaderboardMode === 'monthly') {
-                renderMonthlyArchiveToolbar(coachMonth);
-
-                rankedCoachList = [...activePlayers].map(p => {
-                    const mStats = getPlayerMonthlyStats(p.id, coachMonth);
-                    return {
-                        ...p,
-                        score: mStats.totalSessions > 0 ? mStats.avgScore : -1,
-                        avgScore: mStats.avgScore,
-                        count: mStats.count,
-                        absentCount: mStats.absentCount,
-                        totalSessions: mStats.totalSessions,
-                        latestNote: mStats.latestNote,
-                        latestDate: mStats.latestDate,
-                        grade: mStats.grade
-                    };
-                }).sort((a, b) =>
-                    b.avgScore - a.avgScore ||
-                    b.count - a.count ||
-                    a.absentCount - b.absentCount ||
-                    String(a.name || '').localeCompare(String(b.name || ''), 'ar')
-                );
-
-                renderMonthlySummaryCards(coachMonth, rankedCoachList);
-
-                htmlCoach = rankedCoachList.map((p, idx) => {
-                    const hasEvalInMonth = p.totalSessions > 0;
-                    const rankBadgeStyle = idx === 0 && hasEvalInMonth
-                        ? 'bg-amber-400 text-slate-950'
-                        : (idx === 1 && hasEvalInMonth ? 'bg-slate-800 text-white' : (idx === 2 && hasEvalInMonth ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-700'));
-                    const rowToneClass = !hasEvalInMonth
-                        ? 'monthly-row-unrated'
-                        : (idx === 0 ? 'monthly-row-top1' : 'monthly-row-card');
-                    const progressPct = hasEvalInMonth ? Math.min(100, Math.max(0, (p.avgScore / 10) * 100)) : 0;
-
-                    return `
-                        <div class="${rowToneClass} text-xs space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-3">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <span class="w-8 h-8 rounded-xl ${rankBadgeStyle} flex items-center justify-center font-black text-xs shrink-0">#${idx + 1}</span>
-                                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-black flex items-center justify-center text-xs shrink-0">${p.avatar || p.name.charAt(0)}</div>
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-2 flex-wrap">
-                                            <span class="font-black text-slate-900 text-sm cursor-pointer hover:text-emerald-700 truncate" onclick="openPlayerDetailsModal(${p.id})">${p.name}</span>
-                                            <span class="text-[10px] text-slate-500 font-mono font-bold bg-slate-100 px-2 py-0.5 rounded-md">${p.code}</span>
-                                            ${p.level ? `<span class="text-[10px] text-emerald-800 font-bold bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md">${p.level}</span>` : ''}
-                                        </div>
-                                        <div class="flex items-center gap-3 text-[11px] font-bold text-slate-500 mt-1 flex-wrap">
-                                            <span><i class="fa-solid fa-dumbbell text-emerald-600 ml-1"></i>${p.count} تمرين</span>
-                                            <span class="${p.absentCount > 0 ? 'text-rose-600 font-black' : ''}"><i class="fa-solid fa-user-xmark ml-1"></i>${p.absentCount} غياب</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-center gap-2.5 mr-auto sm:mr-0">
-                                    <span class="px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm ${hasEvalInMonth ? 'bg-slate-900 text-lime-300' : 'bg-slate-200/80 text-slate-500'}">
-                                        ${p.grade}
-                                    </span>
-                                </div>
-                            </div>
-
-                            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                                <div class="h-full rounded-full ${hasEvalInMonth ? (p.absentCount > 0 ? 'bg-amber-400' : 'bg-emerald-500') : 'bg-slate-200'} transition-all duration-300" style="width: ${progressPct}%"></div>
-                            </div>
-
-                            ${p.latestNote ? `
-                                <div class="flex items-center justify-between gap-2 text-[11px] text-slate-600 font-semibold bg-slate-50/90 border border-slate-200/70 rounded-xl px-3 py-2">
-                                    <span class="truncate"><i class="fa-regular fa-comment-dots text-emerald-600 ml-1.5"></i>${p.latestNote}</span>
-                                    <span class="text-[10px] text-slate-400 font-mono shrink-0">${p.latestDate}</span>
-                                </div>
-                            ` : ''}
-                        </div>
-                    `;
-                }).join('');
-            } else {
-                const coachDateEvals = (db.dailyEvaluations && db.dailyEvaluations[coachDate]) ? db.dailyEvaluations[coachDate] : {};
-                rankedCoachList = [...activePlayers].map(p => {
-                    let evalData = coachDateEvals[p.id] || { rawScore: 0, grade: "لم يُقيّم", attendance: 'present', notes: '' };
-                    return { ...p, score: evalData.rawScore || 0, grade: evalData.grade, evalData: evalData };
-                }).sort((a, b) => b.score - a.score);
-
-                htmlCoach = `
-                    <div class="divide-y divide-slate-100 bg-white border border-slate-200/80 rounded-2xl overflow-hidden">
-                        ${rankedCoachList.map((p, idx) => {
-                            let ev = p.evalData;
-                            let statusBadge = '';
-                            if (ev.attendance === 'late') statusBadge = '<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-md">متأخر</span>';
-                            else if (ev.attendance === 'absent') statusBadge = '<span class="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-md">غائب</span>';
-
-                            return `
-                                <div class="p-3.5 bg-white text-xs space-y-1.5 hover:bg-slate-50">
-                                    <div class="flex justify-between items-center">
-                                        <div class="flex items-center gap-2.5">
-                                            <span class="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center font-black text-[11px] text-slate-700">${idx + 1}</span>
-                                            <span class="font-bold text-slate-800 cursor-pointer hover:text-emerald-700" onclick="openPlayerDetailsModal(${p.id})">${p.name} <span class="text-[10px] text-slate-400">(${p.code})</span></span>
-                                            ${statusBadge}
-                                        </div>
-                                        <span class="text-emerald-800 font-black">${p.grade}</span>
-                                    </div>
-                                    ${ev.notes ? `<p class="text-[11px] text-slate-500 pr-8">💬 ${ev.notes}</p>` : ''}
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                `;
-            }
-
-            const coachPodium = document.getElementById('coach-podium');
-            if (coachPodium) coachPodium.innerHTML = buildPodiumHTML(rankedCoachList.filter(x => x.score > 0).slice(0, 3));
-
-            let coachLb = document.getElementById('coach-leaderboard');
-            if (coachLb) coachLb.innerHTML = htmlCoach;
-
-            const playerDateEvals = (db.dailyEvaluations && db.dailyEvaluations[playerDate]) ? db.dailyEvaluations[playerDate] : {};
-            let rankedPlayer = [...activePlayers].map(p => {
-                let evalData = playerDateEvals[p.id] || { rawScore: 0, grade: "لم يُقيّم", attendance: 'present', notes: '' };
-                return { ...p, score: evalData.rawScore || 0, grade: evalData.grade, evalData: evalData };
-            }).sort((a, b) => b.score - a.score);
-
-            const playerPodium = document.getElementById('player-podium');
-            if (playerPodium) playerPodium.innerHTML = buildPodiumHTML(rankedPlayer.filter(x => x.score > 0).slice(0, 3));
-
-            let htmlPlayer = rankedPlayer.map((p, idx) => {
-                let isMe = (p.id === loggedInPlayerId);
-                let ev = p.evalData;
-                let statusBadge = '';
-                if (ev.attendance === 'late') statusBadge = '<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-md">متأخر</span>';
-                else if (ev.attendance === 'absent') statusBadge = '<span class="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-md">غائب</span>';
-
-                return `
-                    <div class="p-3.5 ${isMe ? 'bg-lime-50/90' : 'bg-white'} text-xs space-y-1.5">
-                        <div class="flex justify-between items-center">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-6 h-6 rounded-lg bg-slate-100 flex items-center justify-center font-black text-[11px] text-slate-700">${idx + 1}</span>
-                                <span class="font-bold text-slate-900">${p.name} ${isMe ? '<span class="text-emerald-700 font-black">(أنت)</span>' : ''}</span>
-                                ${statusBadge}
-                            </div>
-                            <span class="text-emerald-800 font-black">${p.grade}</span>
-                        </div>
-                        ${ev.notes ? `<p class="text-[11px] text-slate-600 pr-8">💬 ${ev.notes}</p>` : ''}
-                    </div>
-                `;
-            }).join('');
-
-            let playerLb = document.getElementById('player-leaderboard');
-            if (playerLb) {
-                playerLb.innerHTML = htmlPlayer;
-                let myRank = rankedPlayer.findIndex(p => p.id === loggedInPlayerId) + 1;
-                let rankBadge = document.getElementById('player-my-rank-badge');
-                if (rankBadge) rankBadge.innerText = myRank > 0 ? `ترتيبك في تاريخ (${playerDate}): #${myRank}` : `ترتيبك في تاريخ (${playerDate}): غير متوفر`;
-            }
-        }
-
-        function adminAddPlayer() {
-            let nameInput = document.getElementById('admin-p-name');
-            let ageInput = document.getElementById('admin-p-age');
-            let phoneInput = document.getElementById('admin-p-phone');
-            let levelInput = document.getElementById('admin-p-level');
-
-            if (!nameInput || !ageInput || !phoneInput) return;
-            let name = nameInput.value.trim();
-            let age = ageInput.value;
-            let phone = phoneInput.value.trim();
-            let level = levelInput.value;
-
-            if (!name || !age || !phone) return showToast('يرجى إدخال اسم الطالب والعمر ورقم هاتف ولي الأمر!', 'error');
-
-            let newId = Date.now() + Math.floor(Math.random() * 1000);
-            let newCode = "P-" + Math.floor(100 + Math.random() * 900);
-            db.players.push({ id: newId, code: newCode, name, age, phone, level, avatar: name.charAt(0), isBlocked: false });
-            saveData();
-            nameInput.value = '';
-            ageInput.value = '';
-            phoneInput.value = '';
-            showToast(`تم إضافة الطالب (${name}) بنجاح! الكود المولّد: [ ${newCode} ]`, 'success');
-        }
-
-        function addNewCoach() {
-            if (!loggedInCoach || !loggedInCoach.isAdmin) return showToast('هذه الصلاحية لكابتن أحمد فقط', 'error');
-            let nameInput = document.getElementById('new-coach-name');
-            let passInput = document.getElementById('new-coach-pass');
-
-            if (!nameInput || !passInput) return;
-            let name = nameInput.value.trim();
-            let pass = passInput.value.trim();
-
-            if (!name || !pass) return showToast('أدخل اسم الكابتن وكلمة المرور', 'error');
-
-            db.coaches.push({ id: Date.now() + Math.floor(Math.random() * 1000), name: name, pass: pass, isAdmin: false, isBlocked: false });
-            saveData();
-            nameInput.value = '';
-            passInput.value = '';
-            showToast(`تم إضافة (${name}) ككابتن مساعد بنجاح!`, 'success');
-        }
-
-        function submitPublicRegistration(e) {
-            e.preventDefault();
-            let nameInput = document.getElementById('pub-name');
-            let ageInput = document.getElementById('pub-age');
-            let levelInput = document.getElementById('pub-level');
-            let phoneInput = document.getElementById('pub-phone');
-
-            if (!nameInput || !ageInput || !phoneInput) return;
-
-            let newRequest = {
-                id: Date.now() + Math.floor(Math.random() * 1000),
-                name: nameInput.value.trim(),
-                age: ageInput.value,
-                level: levelInput.value,
-                phone: phoneInput.value.trim(),
-                avatar: nameInput.value.trim().charAt(0)
-            };
-
-            if (!newRequest.name || !newRequest.age || !newRequest.phone) {
-                return showToast('يرجى إدخال البيانات كاملة بشكل صحيح.', 'error');
-            }
-
-            dbFirestore.collection("academy").doc("main_data").set({
-                requests: firebase.firestore.FieldValue.arrayUnion(newRequest),
-                lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true })
-            .then(() => {
-                if (!db.requests.some(r => r.id === newRequest.id)) {
-                    db.requests.push(newRequest);
-                }
-                const snap = buildFullSnapshot();
-                saveFullBackupLocally(snap);
-                if (hasValidMeaningfulData(snap)) {
-                    syncRealtimeBackupDoc(snap);
-                }
-                refreshUI();
-                e.target.reset();
-
-                const formBox = document.getElementById('reg-form-box');
-                const waitingBox = document.getElementById('reg-waiting-code-box');
-                if (formBox) formBox.classList.add('hidden');
-                if (waitingBox) waitingBox.classList.remove('hidden');
-
-                showToast('تم إرسال طلبك! انتظر كودك الخاص بعد مراجعة الكابتن.', 'success');
-            })
-            .catch(() => {
-                showToast('حدث ضغط على النظام، يرجى المحاولة مرة أخرى.', 'error');
-            });
-        }
-
-        function approveReq(id) {
-            if (!loggedInCoach || !loggedInCoach.isAdmin) return showToast('قبول الطلبات لكابتن أحمد فقط', 'error');
-
-            dbFirestore.collection("academy").doc("main_data").get().then((doc) => {
-                if (doc.exists) {
-                    let remoteData = doc.data() || {};
-                    if (Array.isArray(remoteData.requests)) db.requests = remoteData.requests;
-                    if (Array.isArray(remoteData.players)) db.players = remoteData.players;
-                    if (Array.isArray(remoteData.coaches) && remoteData.coaches.length > 0) db.coaches = remoteData.coaches;
-                    if (remoteData.dailyEvaluations && typeof remoteData.dailyEvaluations === 'object') db.dailyEvaluations = remoteData.dailyEvaluations;
-                }
-
-                let idx = db.requests.findIndex(r => r.id === id);
-                if (idx !== -1) {
-                    let req = db.requests.splice(idx, 1)[0];
-                    req.code = "P-" + Math.floor(100 + Math.random() * 900);
-                    req.isBlocked = false;
-                    db.players.push(req);
-                    saveData();
-                    showToast(`تم قبول الطالب (${req.name})، والكود المولّد هو: [ ${req.code} ]`, 'success');
-                }
-            });
-        }
-
-        function rejectReq(id) {
-            if (!loggedInCoach || !loggedInCoach.isAdmin) return showToast('رفض الطلبات لكابتن أحمد فقط', 'error');
-            db.requests = db.requests.filter(r => r.id !== id);
-            saveData({ allowEmptyOverwrite: db.players.length === 0 });
-            showToast('تم رفض الطلب', 'info');
-        }
-
-        window.onload = function() {
-            const coachDateEl = document.getElementById('coach-selected-date');
-            const playerDateEl = document.getElementById('player-selected-date');
-            const coachMonthEl = document.getElementById('coach-selected-month');
-
-            if (coachDateEl) coachDateEl.value = todayStr;
-            if (playerDateEl) playerDateEl.value = todayStr;
-            if (coachMonthEl) {
-                coachMonthEl.value = getCurrentYearMonth();
-                selectedMonthlyArchiveMonth = getCurrentYearMonth();
-            }
-
-            showPage('home');
-            setAttendance('present');
-
-            setInterval(() => {
-                run12HourFirebaseBackupIfDue(false);
-            }, 60 * 60 * 1000);
-
-            dbFirestore.collection("academy").doc("main_data").onSnapshot((doc) => {
-                if (doc.exists) {
-                    const remoteData = doc.data() || {};
-                    const candidate = {
-                        coaches: (Array.isArray(remoteData.coaches) && remoteData.coaches.length > 0) ? remoteData.coaches : db.coaches,
-                        players: Array.isArray(remoteData.players) ? remoteData.players : db.players,
-                        requests: Array.isArray(remoteData.requests) ? remoteData.requests : db.requests,
-                        dailyEvaluations: (remoteData.dailyEvaluations && typeof remoteData.dailyEvaluations === "object") ? remoteData.dailyEvaluations : db.dailyEvaluations
-                    };
-
-                    if (isSnapshotCleanAndValid(candidate)) {
-                        db.coaches = candidate.coaches;
-                        db.players = candidate.players;
-                        db.requests = candidate.requests;
-                        db.dailyEvaluations = candidate.dailyEvaluations;
-
-                        if (!isResetOperationInProgress && hasValidMeaningfulData(db)) {
-                            const snap = buildFullSnapshot();
-                            saveFullBackupLocally(snap);
-                            syncRealtimeBackupDoc(snap);
-                            run12HourFirebaseBackupIfDue(false);
-                        }
-                    } else if (!isResetOperationInProgress) {
-                        showToast("تم رصد بيانات غير سليمة في main_data وتم منع طباعتها في الباك أب.", "info");
-                    }
-
-                    isInitialSyncDone = true;
-                    refreshUI();
-                } else if (!isInitialSyncDone) {
-                    isInitialSyncDone = true;
-                    refreshUI();
-                }
-            }, () => {
-                showToast("تعذر الاتصال بالبيانات، راجع الاتصال بالإنترنت.", "error");
-            });
-        };
-    </script>
-
-    <!-- Y Creations Live Kill-Switch & Announcement Banner SDK -->
-    <script type="module">
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-      import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-      const firebaseConfig = {
-        "apiKey": "AIzaSyCq_AwUTfEKsrxutav71Cs99xuakdO721U",
-        "authDomain": "y-creation-dashboard.firebaseapp.com",
-        "projectId": "y-creation-dashboard",
-        "storageBucket": "y-creation-dashboard.firebasestorage.app",
-        "messagingSenderId": "770282136693",
-        "appId": "1:770282136693:web:bfe568d7ec49cb9c95043c"
-      };
-      const app = initializeApp(firebaseConfig, "yc-client-guard");
-      const db = getFirestore(app);
-
-      onSnapshot(doc(db, "managed_projects", "yalla-tennis"), (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data();
-
-        // 1. Live Announcement Banner
-        const existingBanner = document.getElementById("yc-live-banner");
-        if (data.active !== false && data.bannerEnabled && data.bannerText) {
-          const colors = { info: "#4f46e5", warning: "#d97706", urgent: "#e11d48" };
-          const bg = colors[data.bannerStyle] || "#4f46e5";
-          const bar = existingBanner || document.createElement("div");
-          bar.id = "yc-live-banner";
-          bar.style.cssText = `position:sticky;top:0;z-index:99998;background:${bg};color:#fff;text-align:center;padding:10px 16px;font-family:sans-serif;font-size:14px;font-weight:bold;direction:rtl;`;
-          bar.textContent = data.bannerText;
-          if (!existingBanner) document.body.prepend(bar);
-        } else if (existingBanner) {
-          existingBanner.remove();
-        }
-
-        // 2. Instant Kill-Switch Overlay
-        if (data.active === false) {
-          const waBtn = data.whatsapp
-            ? `<a href="https://wa.me/${data.whatsapp.replace(/[^0-9]/g,'')}" target="_blank" style="display:inline-block;margin-top:18px;padding:10px 22px;background:#10b981;color:#fff;border-radius:12px;text-decoration:none;font-weight:bold;font-size:13px;">تواصل عبر واتساب</a>`
-            : "";
-          document.body.innerHTML = `
-            <div style="min-height:100vh;background:#060913;color:#f8fafc;display:flex;align-items:center;justify-content:center;padding:24px;font-family:sans-serif;direction:rtl;text-align:center;">
-              <div style="max-width:460px;background:#0f1629;border:1px solid rgba(244,63,94,0.35);border-radius:24px;padding:36px 28px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.7);">
-                <span style="display:inline-block;padding:4px 14px;border-radius:999px;background:rgba(244,63,94,0.15);color:#fda4af;font-size:12px;font-weight:bold;margin-bottom:14px;">${data.reason || "صيانة مجدولة"}</span>
-                <h1 style="font-size:22px;margin:0 0 12px;">${data.name || "Yalla tennis"}</h1>
-                <p style="color:#94a3b8;font-size:14px;line-height:1.7;margin:0;">${data.message || "الموقع متوقف مؤقتاً."}</p>
-                ${waBtn}
-                <div style="margin-top:24px;padding-top:14px;border-top:1px solid #1e293b;font-size:11px;color:#64748b;">Powered by Y Creations</div>
-              </div>
-            </div>`;
-        }
-      });
-    </script>
-</body>
-</html>
+                            : 'bg-white hover:bg-emerald-50 text-slate-700 border border-slate-
